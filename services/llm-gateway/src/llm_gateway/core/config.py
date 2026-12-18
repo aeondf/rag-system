@@ -13,3 +13,5 @@ class Settings(BaseSettings):
 
     routerai_api_key: SecretStr
     routerai_base_url: str = "https://routerai.ru/api/v1"
+
+    provider_timeout_s: float = 60.0
