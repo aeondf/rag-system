@@ -19,9 +19,15 @@ idna==3.22
 opentelemetry-api==1.46.2
     # via fastapi
 pydantic==2.14.4
-    # via fastapi
+    # via
+    #   fastapi
+    #   pydantic-settings
 pydantic-core==2.50.5
     # via pydantic
+pydantic-settings==2.16.4
+    # via llm-gateway
+python-dotenv==1.2.4
+    # via pydantic-settings
 starlette==1.11.0
     # via fastapi
 typing-extensions==4.16.0
@@ -31,10 +37,12 @@ typing-extensions==4.16.0
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
+    #   pydantic-settings
     #   typing-inspection
 typing-inspection==0.4.5
     # via
     #   fastapi
     #   pydantic
+    #   pydantic-settings
 uvicorn==0.58.0
     # via llm-gateway
