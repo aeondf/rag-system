@@ -5,6 +5,10 @@
 .env.*
 !.env.example
 
+# --- Локальные заметки ---
+# Спецификации и планы живут только на диске.
+thoughts/shared/specs/
+
 # --- Python ---
 __pycache__/
 *.py[cod]
