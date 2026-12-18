@@ -1,24 +1,12 @@
-from typing import Literal
+from fastapi import FastAPI
 
-from fastapi import APIRouter, FastAPI
-from pydantic import BaseModel
-
-
-class HealthResponse(BaseModel):
-    status: Literal["ok"]
-
-
-router = APIRouter()
-
-
-@router.get("/health")
-async def health() -> HealthResponse:
-    return HealthResponse(status="ok")
+from llm_gateway.api import health, v1
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="llm-gateway")
-    app.include_router(router)
+    app.include_router(health.router)
+    app.include_router(v1.router)
     return app
 
 
