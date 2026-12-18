@@ -1,9 +1,4 @@
-# Что не отправлять в контекст сборки Docker.
-# Локальное окружение собрано под macOS и в Linux-образе бесполезно.
 .venv
 **/__pycache__
-.mypy_cache
-.pytest_cache
-.ruff_cache
-tests
+.*_cache
 .env
