@@ -1,0 +1,30 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.10.10
+    hooks:
+      - id: uv-export
+        name: uv export (llm-gateway)
+        files: ^services/llm-gateway/(pyproject\.toml|uv\.lock)$
+        args:
+          - --directory=services/llm-gateway
+          - --locked
+          - --no-dev
+          - --no-hashes
+          - --no-emit-project
+          - --output-file=requirements.txt
+
+  - repo: local
+    hooks:
+      - id: mypy-llm-gateway
+        name: mypy (llm-gateway)
+        entry: uv run --directory services/llm-gateway mypy src tests
+        language: system
+        files: ^services/llm-gateway/.*\.py$
+        pass_filenames: false

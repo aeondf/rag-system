@@ -1,0 +1,13 @@
+services:
+  llm-gateway:
+    build: .
+    ports:
+      - "127.0.0.1:8001:8000"  # только для разработки, уберём с появлением backend
+    healthcheck:
+      # в slim-образе нет curl
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
