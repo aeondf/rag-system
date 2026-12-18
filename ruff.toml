@@ -1,0 +1,11 @@
+# Общий конфиг для всех сервисов: в их pyproject.toml нет секции [tool.ruff].
+
+target-version = "py313"
+line-length = 100
+src = ["services/*/src"]  # чтобы ruff считал наши пакеты своими, а не сторонними
+
+[lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "ASYNC", "RUF"]
+
+[format]
+quote-style = "double"

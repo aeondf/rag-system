@@ -1,0 +1,26 @@
+# Секреты: в git только шаблон .env.example
+.env
+.env.*
+!.env.example
+
+thoughts/shared/specs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Кэши инструментов
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Редакторы и ОС
+.idea/
+.vscode/
+.DS_Store
