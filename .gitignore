@@ -1,0 +1,26 @@
+# --- Секреты ---
+# Ключи API и пароли живут только в .env. В git попадает лишь шаблон .env.example.
+# Шаблон без слэша действует на любом уровне вложенности, то есть и на services/*/.env.
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+
+# --- Кэши инструментов ---
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Редакторы и ОС ---
+.idea/
+.vscode/
+.DS_Store
