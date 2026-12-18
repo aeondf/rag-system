@@ -1,0 +1,21 @@
+# Сервис отдельно: cd services/llm-gateway && docker compose up --build
+services:
+  llm-gateway:
+    build: .
+    ports:
+      # Порт открыт только на localhost и только на время разработки:
+      # по архитектуре наружу смотрит лишь backend, когда он появится, этот порт уберём.
+      - "127.0.0.1:8001:8000"
+    healthcheck:
+      # В slim-образе нет curl, поэтому проверяем стандартной библиотекой Python.
+      # urlopen падает на любом ответе кроме 2xx, и контейнер помечается unhealthy.
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
