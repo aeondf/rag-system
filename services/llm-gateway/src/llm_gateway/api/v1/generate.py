@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Request, status
 
+from llm_gateway.core.config import Settings
 from llm_gateway.core.providers.base import LLMProvider, ProviderError
 from llm_gateway.schemas.v1.generate import GenerateRequest, GenerateResponse, Usage
 
@@ -14,8 +15,11 @@ async def generate(body: GenerateRequest, request: Request) -> GenerateResponse:
     if provider is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Unknown provider: {provider_name}")
 
+    settings: Settings = request.app.state.settings
+    system = settings.default_system_prompt if body.system is None else body.system
+
     try:
-        result = await provider.generate(model, body.system, body.prompt)
+        result = await provider.generate(model, system, body.prompt)
     except ProviderError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"Provider error: {exc}") from exc
 

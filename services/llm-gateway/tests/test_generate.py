@@ -1,6 +1,8 @@
 from fakes import FakeProvider
 from fastapi.testclient import TestClient
 
+from llm_gateway.core.config import Settings
+
 MODEL = "deepseek/deepseek-chat"
 
 
@@ -18,20 +20,30 @@ def test_returns_provider_answer(client: TestClient, fake_provider: FakeProvider
     assert fake_provider.calls == [("deepseek-chat", "Be brief.", "ping")]
 
 
-def test_system_is_optional(client: TestClient, fake_provider: FakeProvider) -> None:
+def test_default_system_prompt_when_system_omitted(
+    client: TestClient, fake_provider: FakeProvider, settings: Settings
+) -> None:
     response = client.post("/v1/generate", json={"model": MODEL, "prompt": "ping"})
 
     assert response.status_code == 200
-    assert fake_provider.calls == [("deepseek-chat", None, "ping")]
+    assert fake_provider.calls == [("deepseek-chat", settings.default_system_prompt, "ping")]
+
+
+def test_empty_system_disables_default(client: TestClient, fake_provider: FakeProvider) -> None:
+    response = client.post("/v1/generate", json={"model": MODEL, "system": "", "prompt": "ping"})
+
+    assert response.status_code == 200
+    assert fake_provider.calls == [("deepseek-chat", "", "ping")]
 
 
 def test_model_name_may_contain_slashes(client: TestClient, fake_provider: FakeProvider) -> None:
     response = client.post(
-        "/v1/generate", json={"model": "routerai/deepseek/deepseek-chat", "prompt": "ping"}
+        "/v1/generate",
+        json={"model": "routerai/deepseek/deepseek-chat", "system": "x", "prompt": "ping"},
     )
 
     assert response.status_code == 200
-    assert fake_provider.calls == [("deepseek/deepseek-chat", None, "ping")]
+    assert fake_provider.calls == [("deepseek/deepseek-chat", "x", "ping")]
 
 
 def test_unknown_provider_returns_400(client: TestClient) -> None:
