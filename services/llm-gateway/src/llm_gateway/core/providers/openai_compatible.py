@@ -2,9 +2,24 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 import openai
+import pydantic
 from openai.types.chat import ChatCompletionMessageParam
 
-from llm_gateway.core.providers.base import EmbeddingResult, GenerationResult, ProviderError
+from llm_gateway.core.providers.base import (
+    EmbeddingResult,
+    GenerationResult,
+    ProviderError,
+    RerankHit,
+)
+
+
+class _RerankItem(pydantic.BaseModel):
+    index: int
+    relevance_score: float
+
+
+class _RerankResponse(pydantic.BaseModel):
+    results: list[_RerankItem]
 
 
 class OpenAICompatibleProvider:
@@ -37,6 +52,21 @@ class OpenAICompatibleProvider:
             input_tokens=response.usage.prompt_tokens,
         )
 
+    async def rerank(
+        self, model: str, query: str, documents: list[str], top_n: int | None
+    ) -> list[RerankHit]:
+        body: dict[str, object] = {"model": model, "query": query, "documents": documents}
+        if top_n is not None:
+            body["top_n"] = top_n
+
+        # Метода для rerank в SDK нет: шлём запрос сами, ответ проверяем своей схемой.
+        with _provider_errors():
+            raw = await self._client.post("/rerank", cast_to=object, body=body)
+            response = _RerankResponse.model_validate(raw)
+
+        items = sorted(response.results, key=lambda item: item.relevance_score, reverse=True)
+        return [RerankHit(index=item.index, relevance_score=item.relevance_score) for item in items]
+
 
 @contextmanager
 def _provider_errors() -> Iterator[None]:
@@ -47,3 +77,5 @@ def _provider_errors() -> Iterator[None]:
         raise ProviderError(f"{type(exc).__name__} ({exc.status_code})") from exc
     except openai.APIError as exc:
         raise ProviderError(type(exc).__name__) from exc
+    except pydantic.ValidationError as exc:
+        raise ProviderError("Unexpected response format") from exc
