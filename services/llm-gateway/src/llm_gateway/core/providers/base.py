@@ -15,6 +15,12 @@ class EmbeddingResult:
     input_tokens: int
 
 
+@dataclass(frozen=True)
+class RerankHit:
+    index: int
+    relevance_score: float
+
+
 class ProviderError(Exception):
     pass
 
@@ -23,3 +29,7 @@ class LLMProvider(Protocol):
     async def generate(self, model: str, system: str | None, prompt: str) -> GenerationResult: ...
 
     async def embed(self, model: str, texts: list[str]) -> EmbeddingResult: ...
+
+    async def rerank(
+        self, model: str, query: str, documents: list[str], top_n: int | None
+    ) -> list[RerankHit]: ...
