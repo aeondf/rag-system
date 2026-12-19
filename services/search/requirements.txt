@@ -7,38 +7,66 @@ annotated-types==0.8.0
 anyio==4.16.0
     # via
     #   fastapi
+    #   httpx
     #   httpx2
     #   starlette
+certifi==2026.11.20
+    # via
+    #   httpcore
+    #   httpx
 click==8.5.1
     # via uvicorn
 fastapi==0.168.3
     # via search
+grpcio==1.86.1
+    # via qdrant-client
 h11==0.16.0
     # via
+    #   httpcore
     #   httpcore2
     #   uvicorn
+h2==4.4.1
+    # via httpx
+hpack==4.2.0
+    # via h2
+httpcore==1.0.9
+    # via httpx
 httpcore2==2.18.1 ; sys_platform != 'emscripten'
     # via httpx2
+httpx==0.29.0
+    # via qdrant-client
 httpx2==2.18.1
     # via search
 httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
     # via httpx2
+hyperframe==6.1.0
+    # via h2
 idna==3.22
     # via
     #   anyio
+    #   httpx
     #   httpx2
+numpy==2.5.5
+    # via qdrant-client
 opentelemetry-api==1.46.2
     # via fastapi
+portalocker==4.5.0
+    # via qdrant-client
+protobuf==7.37.1
+    # via qdrant-client
 pydantic==2.14.4
     # via
     #   fastapi
     #   pydantic-settings
+    #   qdrant-client
 pydantic-core==2.50.5
     # via pydantic
 pydantic-settings==2.16.4
     # via search
 python-dotenv==1.2.4
     # via pydantic-settings
+qdrant-client==1.20.1
+    # via search
 starlette==1.11.1
     # via fastapi
 truststore==0.10.5 ; sys_platform != 'emscripten'
@@ -49,6 +77,7 @@ typing-extensions==4.16.0
     # via
     #   anyio
     #   fastapi
+    #   grpcio
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
@@ -59,5 +88,7 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
+urllib3==2.8.1
+    # via qdrant-client
 uvicorn==0.58.0
     # via search
