@@ -9,9 +9,17 @@ class GenerationResult:
     output_tokens: int
 
 
+@dataclass(frozen=True)
+class EmbeddingResult:
+    vectors: list[list[float]]
+    input_tokens: int
+
+
 class ProviderError(Exception):
     pass
 
 
 class LLMProvider(Protocol):
     async def generate(self, model: str, system: str | None, prompt: str) -> GenerationResult: ...
+
+    async def embed(self, model: str, texts: list[str]) -> EmbeddingResult: ...

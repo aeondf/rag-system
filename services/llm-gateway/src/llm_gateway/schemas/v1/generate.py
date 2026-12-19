@@ -1,8 +1,10 @@
 from pydantic import BaseModel, Field
 
+from llm_gateway.schemas.v1.common import ModelName
+
 
 class GenerateRequest(BaseModel):
-    model: str = Field(pattern=r"^[a-z0-9-]+/.+$", examples=["deepseek/deepseek-chat"])
+    model: ModelName
     system: str | None = Field(
         default=None,
         description="Omitted: the service default_system_prompt is used. Empty string: none.",
