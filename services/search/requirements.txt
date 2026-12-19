@@ -7,23 +7,44 @@ annotated-types==0.8.0
 anyio==4.16.0
     # via
     #   fastapi
+    #   httpx2
     #   starlette
 click==8.5.1
     # via uvicorn
 fastapi==0.168.3
     # via search
 h11==0.16.0
-    # via uvicorn
+    # via
+    #   httpcore2
+    #   uvicorn
+httpcore2==2.18.1 ; sys_platform != 'emscripten'
+    # via httpx2
+httpx2==2.18.1
+    # via search
+httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
+    # via httpx2
 idna==3.22
-    # via anyio
+    # via
+    #   anyio
+    #   httpx2
 opentelemetry-api==1.46.2
     # via fastapi
 pydantic==2.14.4
-    # via fastapi
+    # via
+    #   fastapi
+    #   pydantic-settings
 pydantic-core==2.50.5
     # via pydantic
+pydantic-settings==2.16.4
+    # via search
+python-dotenv==1.2.4
+    # via pydantic-settings
 starlette==1.11.1
     # via fastapi
+truststore==0.10.5 ; sys_platform != 'emscripten'
+    # via
+    #   httpcore2
+    #   httpx2
 typing-extensions==4.16.0
     # via
     #   anyio
@@ -31,10 +52,12 @@ typing-extensions==4.16.0
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
+    #   pydantic-settings
     #   typing-inspection
 typing-inspection==0.4.5
     # via
     #   fastapi
     #   pydantic
+    #   pydantic-settings
 uvicorn==0.58.0
     # via search
