@@ -4,6 +4,7 @@ from fakes import FakeLLMGateway
 from fastapi.testclient import TestClient
 
 from search.clients.llm_gateway.errors import LLMGatewayError
+from search.core.constants import MAX_CHUNK_CHARS, MAX_CHUNKS_PER_REQUEST
 
 
 def url() -> str:
@@ -73,3 +74,21 @@ def test_delete_non_uuid_version_rejected(client: TestClient) -> None:
     response = client.delete(f"/v1/index/documents/{uuid4()}/versions/v1")
 
     assert response.status_code == 422
+
+
+def test_too_long_chunk_rejected(client: TestClient, gateway: FakeLLMGateway) -> None:
+    response = client.put(url(), json=body("a", "x" * (MAX_CHUNK_CHARS + 1)))
+
+    assert response.status_code == 422
+    [error] = response.json()["detail"]
+    assert error["loc"] == ["body", "chunks", 1, "text"]
+    assert error["type"] == "string_too_long"
+    assert gateway.calls == []
+
+
+def test_too_many_chunks_rejected(client: TestClient, gateway: FakeLLMGateway) -> None:
+    response = client.put(url(), json=body(*["a"] * (MAX_CHUNKS_PER_REQUEST + 1)))
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["type"] == "too_long"
+    assert gateway.calls == []
