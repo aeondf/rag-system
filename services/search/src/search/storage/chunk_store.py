@@ -66,6 +66,21 @@ class ChunkStore:
             wait=True,
         )
 
+    async def delete_version(self, document_id: UUID, version_id: UUID) -> None:
+        # document_id в фильтре страхует от чужой версии: если пара не совпала, ничего не удалится.
+        await self._client.delete(
+            self._collection,
+            points_selector=models.FilterSelector(
+                filter=models.Filter(
+                    must=[
+                        _match("document_id", str(document_id)),
+                        _match("version_id", str(version_id)),
+                    ]
+                )
+            ),
+            wait=True,
+        )
+
     async def _check_vector_size(self) -> None:
         info = await self._client.get_collection(self._collection)
         vectors = info.config.params.vectors

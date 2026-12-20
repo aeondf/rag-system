@@ -49,3 +49,27 @@ def test_non_uuid_version_rejected(client: TestClient) -> None:
     response = client.put(f"/v1/index/documents/{uuid4()}/versions/v1", json=body("a"))
 
     assert response.status_code == 422
+
+
+def test_delete_returns_204(client: TestClient, gateway: FakeLLMGateway) -> None:
+    version_url = url()
+    client.put(version_url, json=body("a"))
+    gateway.calls.clear()
+
+    response = client.delete(version_url)
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert gateway.calls == []
+
+
+def test_delete_missing_version_is_still_204(client: TestClient) -> None:
+    response = client.delete(url())
+
+    assert response.status_code == 204
+
+
+def test_delete_non_uuid_version_rejected(client: TestClient) -> None:
+    response = client.delete(f"/v1/index/documents/{uuid4()}/versions/v1")
+
+    assert response.status_code == 422

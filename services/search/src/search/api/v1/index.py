@@ -1,7 +1,7 @@
 from itertools import batched
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, status
 
 from search.api.deps import ChunkStoreDep, LLMGatewayDep, SettingsDep
 from search.schemas.v1.index import IndexVersionRequest, IndexVersionResponse
@@ -39,3 +39,11 @@ async def index_version(
     await store.upsert_version(meta, chunks)
 
     return IndexVersionResponse(indexed_chunks=len(chunks))
+
+
+@router.delete(
+    "/index/documents/{document_id}/versions/{version_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_version(document_id: UUID, version_id: UUID, store: ChunkStoreDep) -> None:
+    await store.delete_version(document_id, version_id)
