@@ -1,0 +1,2 @@
+class LLMGatewayError(Exception):
+    pass

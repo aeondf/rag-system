@@ -2,3 +2,4 @@ name: rag
 
 include:
   - services/llm-gateway/compose.yaml
+  - services/search/compose.yaml
