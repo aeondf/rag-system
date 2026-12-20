@@ -4,7 +4,8 @@ from uuid import UUID, uuid5
 from qdrant_client import AsyncQdrantClient, models
 
 from search.core.constants import DENSE_VECTOR, QDRANT_UPSERT_BATCH_SIZE
-from search.storage.records import EmbeddedChunk, VersionMeta
+from search.storage.payload import ChunkPayload
+from search.storage.records import EmbeddedChunk, FoundChunk, VersionMeta
 
 
 class ChunkStore:
@@ -32,17 +33,17 @@ class ChunkStore:
             models.PointStruct(
                 id=str(chunk_id(meta.version_id, index)),
                 vector={DENSE_VECTOR: chunk.vector},
-                payload={
-                    "collection_id": str(meta.collection_id),
-                    "document_id": str(meta.document_id),
-                    "version_id": str(meta.version_id),
-                    "is_active": meta.is_active,
-                    "title": meta.title,
-                    "language": meta.language,
-                    "page": chunk.page,
-                    "chunk_index": index,
-                    "text": chunk.text,
-                },
+                payload=ChunkPayload(
+                    collection_id=meta.collection_id,
+                    document_id=meta.document_id,
+                    version_id=meta.version_id,
+                    is_active=meta.is_active,
+                    title=meta.title,
+                    language=meta.language,
+                    page=chunk.page,
+                    chunk_index=index,
+                    text=chunk.text,
+                ).model_dump(mode="json"),
             )
             for index, chunk in enumerate(chunks)
         ]
@@ -80,6 +81,34 @@ class ChunkStore:
             ),
             wait=True,
         )
+
+    async def search(
+        self, vector: list[float], collection_ids: list[UUID], limit: int
+    ) -> list[FoundChunk]:
+        response = await self._client.query_points(
+            self._collection,
+            query=vector,
+            using=DENSE_VECTOR,
+            query_filter=models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="collection_id",
+                        match=models.MatchAny(any=[str(c) for c in collection_ids]),
+                    ),
+                    models.FieldCondition(key="is_active", match=models.MatchValue(value=True)),
+                ]
+            ),
+            limit=limit,
+            with_payload=True,
+        )
+        return [
+            FoundChunk(
+                chunk_id=UUID(str(point.id)),
+                score=point.score,
+                payload=ChunkPayload.model_validate(point.payload),
+            )
+            for point in response.points
+        ]
 
     async def _check_vector_size(self) -> None:
         info = await self._client.get_collection(self._collection)
