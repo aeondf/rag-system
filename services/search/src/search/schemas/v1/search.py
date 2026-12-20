@@ -2,9 +2,11 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from search.core.constants import MAX_QUERY_CHARS
+
 
 class SearchRequest(BaseModel):
-    query: str = Field(min_length=1)
+    query: str = Field(min_length=1, max_length=MAX_QUERY_CHARS)
     collection_ids: list[UUID] = Field(min_length=1)
     top_k: int = Field(default=10, ge=1, le=100)
 

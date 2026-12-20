@@ -6,6 +6,7 @@ from fakes import FakeLLMGateway
 from fastapi.testclient import TestClient
 
 from search.clients.llm_gateway.errors import LLMGatewayError
+from search.core.constants import MAX_QUERY_CHARS
 
 # Косинусная близость к запросу "pets": cats ~0.99, dogs ~0.71, cars 0.
 VECTORS = {
@@ -95,3 +96,12 @@ def test_gateway_error_returns_502(client: TestClient, gateway: FakeLLMGateway) 
     response = client.post("/v1/search", json={"query": "pets", "collection_ids": [str(uuid4())]})
 
     assert response.status_code == 502
+
+
+def test_too_long_query_rejected(client: TestClient, gateway: FakeLLMGateway) -> None:
+    query = "x" * (MAX_QUERY_CHARS + 1)
+
+    response = client.post("/v1/search", json={"query": query, "collection_ids": [str(uuid4())]})
+
+    assert response.status_code == 422
+    assert gateway.calls == []
