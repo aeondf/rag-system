@@ -1,8 +1,11 @@
+from uuid import UUID, uuid4
+
 import pytest
 from qdrant_client import AsyncQdrantClient, models
 
 from search.core.constants import DENSE_VECTOR
-from search.storage.chunk_store import ChunkStore
+from search.storage.chunk_store import ChunkStore, chunk_id
+from search.storage.records import EmbeddedChunk, VersionMeta
 
 
 @pytest.fixture
@@ -40,3 +43,54 @@ async def test_other_dimension_fails(qdrant: AsyncQdrantClient) -> None:
 
     with pytest.raises(RuntimeError, match="must be rebuilt"):
         await ChunkStore(qdrant, "chunks", dim=8).ensure_collection()
+
+
+def meta(version_id: UUID) -> VersionMeta:
+    return VersionMeta(
+        collection_id=uuid4(),
+        document_id=uuid4(),
+        version_id=version_id,
+        title="RAG intro",
+        language="en",
+        is_active=True,
+    )
+
+
+def chunks(*texts: str) -> list[EmbeddedChunk]:
+    return [EmbeddedChunk(text=text, page=None, vector=[1.0, 0, 0, 0]) for text in texts]
+
+
+async def version_texts(qdrant: AsyncQdrantClient, version_id: UUID) -> list[str]:
+    points, _ = await qdrant.scroll("chunks", limit=100)
+    found = [p.payload for p in points if p.payload and p.payload["version_id"] == str(version_id)]
+    return [p["text"] for p in sorted(found, key=lambda p: p["chunk_index"])]
+
+
+@pytest.mark.anyio
+async def test_upsert_writes_payload_with_deterministic_ids(qdrant: AsyncQdrantClient) -> None:
+    store = ChunkStore(qdrant, "chunks", dim=4)
+    await store.ensure_collection()
+    version_id = uuid4()
+
+    await store.upsert_version(meta(version_id), chunks("a", "b"))
+
+    [point] = await qdrant.retrieve("chunks", [str(chunk_id(version_id, 1))])
+    assert point.payload is not None
+    assert point.payload["version_id"] == str(version_id)
+    assert point.payload["chunk_index"] == 1
+    assert point.payload["text"] == "b"
+    assert point.payload["is_active"] is True
+
+
+@pytest.mark.anyio
+async def test_reindex_with_fewer_chunks_drops_the_tail(qdrant: AsyncQdrantClient) -> None:
+    store = ChunkStore(qdrant, "chunks", dim=4)
+    await store.ensure_collection()
+    version_id, other_version_id = uuid4(), uuid4()
+    await store.upsert_version(meta(version_id), chunks("a", "b", "c"))
+    await store.upsert_version(meta(other_version_id), chunks("x", "y", "z"))
+
+    await store.upsert_version(meta(version_id), chunks("a2", "b2"))
+
+    assert await version_texts(qdrant, version_id) == ["a2", "b2"]
+    assert await version_texts(qdrant, other_version_id) == ["x", "y", "z"]

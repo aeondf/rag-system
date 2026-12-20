@@ -20,4 +20,4 @@ class LLMGatewayClient:
             status = exc.response.status_code
             raise LLMGatewayError(f"llm-gateway returned {status}: {exc.response.text}") from exc
         except (httpx2.HTTPError, pydantic.ValidationError) as exc:
-            raise LLMGatewayError(type(exc).__name__) from exc
+            raise LLMGatewayError(f"llm-gateway request failed: {type(exc).__name__}") from exc

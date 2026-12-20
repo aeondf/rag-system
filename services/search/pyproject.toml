@@ -32,3 +32,5 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# В тестах Qdrant работает в памяти, payload-индексов там нет.
+filterwarnings = ["ignore:Payload indexes have no effect in the local Qdrant:UserWarning"]
