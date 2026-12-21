@@ -24,3 +24,7 @@ htmlcov/
 .idea/
 .vscode/
 .DS_Store
+
+# Корпус: чужие статьи, в репозиторий не кладём
+eval/data/raw/
+eval/data/parsed/

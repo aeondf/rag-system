@@ -1,0 +1,39 @@
+[project]
+name = "rag-eval"
+version = "0.1.0"
+description = "Оценка качества: корпус, эталонные вопросы, метрики"
+readme = "README.md"
+authors = [
+    { name = "aeon", email = "159430673+aeondf@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "docling>=2.159.1",
+    "httpx2>=2.18.1",
+    "mineru>=4.4.6",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+    "pymupdf4llm>=2.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.10,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[[tool.mypy.overrides]]
+module = ["mineru.*", "pymupdf4llm"]
+ignore_missing_imports = true
