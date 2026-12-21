@@ -1,0 +1,1358 @@
+[
+  {
+    "id": "bert-mask-rate",
+    "question": "Какую долю токенов BERT маскирует при предобучении?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "1810.04805",
+        "quotes": [
+          "we mask 15% of all WordPiece tokens"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sbert-speed",
+    "question": "How long does SBERT need to find the most similar pair among 10,000 sentences, compared to BERT?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "1908.10084",
+        "quotes": [
+          "from 65 hours with BERT / RoBERTa to about 5 seconds with SBERT"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "colbert-index-size",
+    "question": "Сколько места занимает самый экономный индекс ColBERT для всей коллекции MS MARCO?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2004.12832",
+        "quotes": [
+          "requires only 27 GiBs to represent the MS MARCO collection"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wiki-100-words",
+    "question": "В каких работах Википедию режут на непересекающиеся куски по 100 слов и сколько кусков получается?",
+    "language": "ru",
+    "kind": "multi",
+    "evidence": [
+      {
+        "slug": "2004.04906",
+        "quotes": [
+          "disjoint text blocks of 100 words"
+        ]
+      },
+      {
+        "slug": "2005.11401",
+        "quotes": [
+          "disjoint 100-word chunks"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lora-gpt3-savings",
+    "question": "Во сколько раз LoRA уменьшает число обучаемых параметров и расход видеопамяти для GPT-3?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2106.09685",
+        "quotes": [
+          "reduce the number of trainable parameters by 10,000 times"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "guanaco-chatgpt",
+    "question": "Which model reached 99.3% of ChatGPT's level after one day of finetuning on a single GPU?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2305.14314",
+        "quotes": [
+          "reaching 99.3% of the performance level of ChatGPT"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chinchilla-tokens",
+    "question": "Сколько параметров у Chinchilla и на каком объёме текста её обучали?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2203.15556",
+        "quotes": [
+          "called Chinchilla, on 1.4 trillion tokens",
+          "Chinchilla | 70 Billion | 1.4 Trillion",
+          "70B parameters—for 1.4T tokens"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flashattention-io",
+    "question": "How many HBM accesses does FlashAttention need compared to standard attention?",
+    "language": "en",
+    "kind": "formula",
+    "evidence": [
+      {
+        "slug": "2205.14135",
+        "quotes": [
+          "FlashAttention (Algorithm 1) requires"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vllm-memory-waste",
+    "question": "Какая часть памяти под KV-кэш реально используется в системах, которые были до vLLM?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2309.06180",
+        "quotes": [
+          "20.4% - 38.2% of the KV cache memory",
+          "effective memory in previous systems can be as low as 20.4%"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "llama-pue",
+    "question": "Какой коэффициент энергоэффективности дата-центра взяли авторы LLaMA, когда считали выбросы углекислого газа?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2302.13971",
+        "quotes": [
+          "Power Usage Effectiveness (PUE) at 1.1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "instructgpt-small-wins",
+    "question": "Can a small model trained with human feedback be preferred over the 175B GPT-3?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2203.02155",
+        "quotes": [
+          "outputs from the 1.3B parameter InstructGPT model are preferred",
+          "our 1.3B PPO-ptx model are preferred"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lost-in-middle",
+    "question": "Куда в длинном промпте лучше поставить важный документ, чтобы модель его не пропустила?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2307.03172",
+        "quotes": [
+          "U-shaped performance curve",
+          "highest when relevant information occurs at the beginning or end",
+          "highest when relevant information occurs at the very start or end",
+          "highest when relevant information occurs at the very beginning"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hyde",
+    "question": "Как искать документы без размеченных данных, если сначала попросить LLM сочинить ответ на вопрос?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2212.10496",
+        "quotes": [
+          "to generate a hypothetical document",
+          "write a document that answers the question"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "self-rag-tokens",
+    "question": "Как модель сама решает, когда ей нужен поиск, и оценивает найденные отрывки?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2310.11511",
+        "quotes": [
+          "special tokens, called reflection tokens",
+          "determines if augmenting the continued generation with retrieved passages would be helpful",
+          "uses reflection tokens to decide the need for retrieval",
+          "dynamically decides when to retrieve text passages",
+          "Decides when to retrieve with"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ragas-faithfulness",
+    "question": "How is the faithfulness score of a generated answer calculated in RAGAS?",
+    "language": "en",
+    "kind": "formula",
+    "evidence": [
+      {
+        "slug": "2309.15217",
+        "quotes": [
+          "The final faithfulness score"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bge-m3-length",
+    "question": "Какой максимальной длины текст принимает эмбеддер BGE-M3?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2402.03216",
+        "quotes": [
+          "long documents of up to 8,192",
+          "across different input granularities within 8192 tokens"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hnsw-ml",
+    "question": "What is a good default for the level normalization factor in HNSW?",
+    "language": "en",
+    "kind": "formula",
+    "evidence": [
+      {
+        "slug": "1603.09320",
+        "quotes": [
+          "corresponds to the skip list parameter",
+          "The autoselected value 1/ln(M)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "judge-position-bias",
+    "question": "Меняется ли вердикт LLM-судьи, если поменять местами два ответа?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2306.05685",
+        "quotes": [
+          "when swapping the order of two assistants"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transformer-heads-table",
+    "question": "Какой BLEU на dev получил вариант Transformer с размерностью ключей 16?",
+    "language": "ru",
+    "kind": "table",
+    "evidence": [
+      {
+        "slug": "1706.03762",
+        "quotes": [
+          "16 5.16 25.1 58"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transformer-train-time",
+    "question": "How many steps and days were the big Transformer models trained for?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "1706.03762",
+        "quotes": [
+          "trained for 300,000 steps (3.5 days)",
+          "training for 3.5 days on eight GPUs"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bert-reranker-gain",
+    "question": "By how much did the first BERT re-ranker improve MRR@10 on MS MARCO?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "1901.04085",
+        "quotes": [
+          "state of the art by 27% (relative) in MRR@10"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cot-exemplars",
+    "question": "Сколько примеров с рассуждениями хватило PaLM 540B для рекорда на GSM8K?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2201.11903",
+        "quotes": [
+          "just eight chain-of-thought exemplars",
+          "set of eight few-shot exemplars",
+          "single set of eight chain of thought exemplars"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "beir-bm25",
+    "question": "Is BM25 still competitive when a retriever is tested on unseen domains?",
+    "language": "en",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2104.08663",
+        "quotes": [
+          "BM25 is a robust baseline",
+          "BM25 remains a strong baseline"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rag-hot-swap",
+    "question": "Can a RAG model get newer world knowledge without retraining?",
+    "language": "en",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2005.11401",
+        "quotes": [
+          "knowledge can be easily updated at test time"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lora-vs-qlora",
+    "question": "За счёт чего экономят видеопамять LoRA и QLoRA?",
+    "language": "ru",
+    "kind": "multi",
+    "evidence": [
+      {
+        "slug": "2106.09685",
+        "quotes": [
+          "the GPU memory requirement by 3 times"
+        ]
+      },
+      {
+        "slug": "2305.14314",
+        "quotes": [
+          "4-bit NormalFloat (NF4)",
+          "evicted to CPU RAM when the GPU runs out-of-memory"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grpo-critic",
+    "question": "Почему GRPO обходится дешевле, чем PPO?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2402.03300",
+        "quotes": [
+          "GRPO foregoes the critic model",
+          "substantial memory and computational burden",
+          "concurrently optimizing the memory usage of PPO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r1-zero-rewards",
+    "question": "Which two kinds of rule-based rewards were used to train DeepSeek-R1-Zero?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2501.12948",
+        "quotes": [
+          "mainly consists of two types of rewards"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qwen3-embedding-instruction",
+    "question": "Куда в Qwen3 Embedding дописывают инструкцию: к запросу или к документу?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2506.05176",
+        "quotes": [
+          "concatenate the instruction and the query into a single input context"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bm25-k1-b",
+    "question": "Какие значения обычно берут для коэффициентов k1 и b в BM25?",
+    "language": "ru",
+    "kind": "formula",
+    "evidence": [
+      {
+        "slug": "ruwiki-bm25",
+        "quotes": [
+          "обычно их выбирают как k1=2.0 и b=0.75"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deepseek-v3-cost",
+    "question": "Во сколько обошлось обучение DeepSeek-V3?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ruwiki-deepseek",
+        "quotes": [
+          "около 5,58 млн долларов"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gpt3-supercomputer",
+    "question": "На каком суперкомпьютере обучали GPT-3?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ruwiki-gpt-3",
+        "quotes": [
+          "суперкомпьютере Microsoft Azure AI"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "llama-release",
+    "question": "When did Meta release the first LLaMA model?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ruwiki-llama",
+        "quotes": [
+          "выпущенная Meta AI в феврале 2023 года"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "idf-log-base",
+    "question": "Важно ли, по какому основанию брать логарифм в IDF?",
+    "language": "ru",
+    "kind": "formula",
+    "evidence": [
+      {
+        "slug": "ruwiki-tf-idf",
+        "quotes": [
+          "Выбор основания логарифма в формуле не имеет значения"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cbow-vs-skipgram",
+    "question": "Чем CBOW отличается от Skip-gram?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "ruwiki-word2vec",
+        "quotes": [
+          "предсказывает текущее центральное слово окна контекста"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "syn-flood-threshold",
+    "question": "При какой интенсивности SYN-пакетов трафик виртуальной машины помечают как атаку?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2158",
+        "quotes": [
+          "порога 30 pps в течение 70 мин"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wpf-new-warnings",
+    "question": "Сколько новых ошибок нашёл анализатор в WPF-приложениях, когда стал генерировать код по XAML-разметке?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2162",
+        "quotes": [
+          "выявили 84 новых",
+          "revealed 84 new true positive warnings",
+          "обнаружено 84 новых истинных"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "humaneval-groups",
+    "question": "На сколько групп делят тесты одной задачи в HumanEval++?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2097",
+        "quotes": [
+          "от 3 до 8 групп тестов"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fpga-critical-path",
+    "question": "Насколько сократились критические пути на ПЛИС, когда при размещении учли временные ограничения?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2031",
+        "quotes": [
+          "в среднем на 5,6%, что на 4,32% больше",
+          "delays in the circuits by 4.32%",
+          "критических путей в схеме на 4,32%",
+          "критического пути примерно в среднем на 5,6%"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "const-versioning-speedup",
+    "question": "На каком бенчмарке версионирование кода по константам дало самое большое ускорение?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2136",
+        "quotes": [
+          "Максимальное ускорение в 19% было достигнуто на бенчмарке phyml"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "parasitic-capacitance",
+    "question": "Насколько точно нейросеть предсказывает паразитную ёмкость цепей?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2140",
+        "quotes": [
+          "средняя абсолютная ошибка составляет 0,01 фФ"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "anat-srocc",
+    "question": "How much does anchored adversarial training raise SROCC of image quality metrics under white-box attacks on KADID-10k?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2148",
+        "quotes": [
+          "SROCC с 0,30–0,57 до 0,60–0,84",
+          "SROCC from 0.30–0.57 to 0.60–0.84"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "handwriting-lenet",
+    "question": "Насколько ConvNeXtV2 точнее LeNet-5 на русских рукописных символах?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2168",
+        "quotes": [
+          "68% против 34%"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "river-velocity-error",
+    "question": "Насколько расчётная радиальная скорость течения на повороте реки расходится с измеренной в худшей точке?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2169",
+        "quotes": [
+          "погрешность достигает 22 %"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fischer-dictionary",
+    "question": "Сколько татарских слов из словарей XVIII века разобрали с помощью LingvoDoc?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2008",
+        "quotes": [
+          "послужили 317 лексем"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "remote-desktop-latency",
+    "question": "Какая задержка допустима при трансляции удалённого рабочего стола почти в реальном времени?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2144",
+        "quotes": [
+          "с задержкой около 100 мс"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "saiga-entities",
+    "question": "Какой результат показала Saiga, когда предметные сущности из студенческих отчётов просили выдать списком?",
+    "language": "ru",
+    "kind": "table",
+    "evidence": [
+      {
+        "slug": "ispras-2165",
+        "quotes": [
+          "Saiga (list) 0.51 0.60 0.66 0.59 0.66 0.75 0.64"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tensor-train-stability",
+    "question": "У какой сети результаты после сжатия тензорным поездом стабильнее: у свёрточной или полносвязной?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "ispras-2143",
+        "quotes": [
+          "стандартное отклонение σ=0.05"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vowel-formants",
+    "question": "Как мягкий согласный меняет форманты гласного, который стоит после него?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "ispras-2142",
+        "quotes": [
+          "значение второй форманты гласного существенно повышается"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "taint-passwords",
+    "question": "В каком направлении анализа помеченных данных выгоднее искать пароли, зашитые в код?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "ispras-2135",
+        "quotes": [
+          "эффективнее использовать обратное направление"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "seismos-ndcg",
+    "question": "Насколько семантическая нарезка SEISMOS обходит базовые методы по качеству найденных чанков?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.17483",
+        "quotes": [
+          "reaches chunk nDCG@5 of 0.190",
+          "improves chunk-level nDCG@5 by 68–79% relative",
+          "chunk nDCG@5 0.190 vs. 0.113"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qeschunker-hardness",
+    "question": "Which known problem is used to prove that choosing overlapping chunks is NP-hard?",
+    "language": "en",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2610.36557",
+        "quotes": [
+          "We reduce from GRID SEGMENT COVERING",
+          "by a reduction from Grid Segment Covering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hierarchical-vs-flat",
+    "question": "Does choosing chapters first beat flat top-k retrieval on long books?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2611.29966",
+        "quotes": [
+          "Hierarchical retrieval significantly beats flat top-k"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tessera-accuracy",
+    "question": "Насколько выросла точность ответов, когда к найденным фрагментам веб-страниц добавили недостающую структуру?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2610.37080",
+        "quotes": [
+          "accuracy rises from 49.1% to 78.5%",
+          "accuracy on these questions from 49.1% to 78.5%"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spectrag-null",
+    "question": "Which systems are better at refusing to answer unanswerable multi-hop questions, graph-based SpectRAG or plain vector search?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2610.36991",
+        "quotes": [
+          "it rewards correct abstention rather than evidence assembly",
+          "abstains less reliably than the dense baselines"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rmit-retriever-data",
+    "question": "How many sub-queries and positive chunk pairs were used to train the RMIT retriever for TREC RAG 2026?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2611.16425",
+        "quotes": [
+          "comprising 1,587 search sub-queries"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "biolab-claims",
+    "question": "Какую часть документа Biolab отдаёт модели, чтобы извлечь утверждения?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.12984",
+        "quotes": [
+          "up to the first 16,000 characters of each document",
+          "the first 16,000 or 4,000 characters of the document",
+          "extracted from up to 16,000 characters of each document"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "financial-reranker",
+    "question": "Сколько первых фрагментов отчёта компании используют на первом шаге дообучения финансового реранкера?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.23681",
+        "quotes": [
+          "only the first 80 passages of each filing",
+          "focused pairs drawn from the first 80 passages",
+          "focused pairs from the first 80 passages"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nostrano-copying",
+    "question": "How did the authors drop synthetic Italian queries that just copy the passage?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.08384",
+        "quotes": [
+          "of word trigrams from the passage"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bridge-rerankers",
+    "question": "Why do cross-encoder rerankers fail on multi-hop questions?",
+    "language": "en",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2612.06892",
+        "quotes": [
+          "Cross-encoders demote gold",
+          "relevance-based rerankers demote or drop gold",
+          "relevance rerankers systematically demote",
+          "fixed-pool rerankers demote bridge gold"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chronostream-delay",
+    "question": "С какой задержкой ChronoStream-RAG показывает правки Википедии, которые никто не отменял?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.27585",
+        "quotes": [
+          "after a median delay of 534 s"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "governrag-abstain",
+    "question": "What happened to task success when the grounding check refused too many answerable queries?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.02208",
+        "quotes": [
+          "abstained on half of the answerable queries",
+          "abstained on 4 of 8 answerable queries"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "coda-throughput",
+    "question": "Во сколько раз Coda увеличивает скорость генерации относительно vLLM на H100 NVL?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.22688",
+        "quotes": [
+          "improves the token generation throughput",
+          "the maximum token generation throughput of vLLM"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prokv-first-layer",
+    "question": "What happens if the KV mean offset is removed only in the first layer of Qwen3-4B?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.19709",
+        "quotes": [
+          "applying PRO-KV to the first layer alone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sealkv-2bit",
+    "question": "Во сколько раз SealKV сжимает кэш, если хранить примерно по два бита на значение?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.02036",
+        "quotes": [
+          "K2V2 uses 2.41 bits/value",
+          "it shrinks KV cache memory by 6.6"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "piedpiper-time",
+    "question": "Сколько времени занимает подготовка межслойного сжатия KV-кэша для модели на 7–8 миллиардов параметров?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.15818",
+        "quotes": [
+          "It takes about ten minutes on the models of 7 to 8 billion parameters",
+          "takes about ten minutes on a model of 7 to 8 billion parameters"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transkv-transfer",
+    "question": "How much less KV data would be sent between prefill and decode servers with Trans-KV?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.16389",
+        "quotes": [
+          "would reduce serialized KV transfer volume"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "affine-kv-slowdown",
+    "question": "How much slower is decoding with local affine KV quantization than with FP16?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.03029",
+        "quotes": [
+          "times as long as FP16 across the tested contexts",
+          "times as long as native FP16"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "greedy-hadamard",
+    "question": "Во всех ли проверенных сочетаниях моделей и настроек жадное выравнивание Адамара лучше случайного поворота?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.01389",
+        "quotes": [
+          "in all 12 model-setting combinations",
+          "outperforms RHT in all settings"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kv-compression-compare",
+    "question": "Сравни, во сколько раз сжимают KV-кэш SealKV и GALA.",
+    "language": "ru",
+    "kind": "multi",
+    "evidence": [
+      {
+        "slug": "2612.02036",
+        "quotes": [
+          "K2V2 uses 2.41 bits/value",
+          "it shrinks KV cache memory by 6.6"
+        ]
+      },
+      {
+        "slug": "2612.10105",
+        "quotes": [
+          "GALA cuts full-attention FP8 KV payload"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mnn-pocket-size",
+    "question": "Сколько памяти занимает MNN-Pocket-0.3B после сжатия до INT4?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2611.12311",
+        "quotes": [
+          "deployment footprint of only 173 MB",
+          "occupies only 173 MB with INT4 weights",
+          "requires a deployment footprint of 173 MB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "clover-six-experts",
+    "question": "What throughput does Clover reach if verification uses only six active experts per token?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2611.24636",
+        "quotes": [
+          "Reducing verification to six active experts per token",
+          "AVX-512 | 96.0 | 106.25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kmed-teachers",
+    "question": "How many clinical prompts and teacher responses per prompt were used to build KMed-31B training data?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2611.28719",
+        "quotes": [
+          "we use 2,000 clinical inquiry prompts"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nickelate-pressure",
+    "question": "Насколько под давлением расходятся температура магнитного кроссовера и аномалия сопротивления в La3Ni2O7?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.23302",
+        "quotes": [
+          "exceeds 40 K, with no corresponding reconstruction"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "la5ni4o10-tc",
+    "question": "At what temperature does bulk La5Ni4O10 become superconducting?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.25984",
+        "quotes": [
+          "show an onset at 18.7 K",
+          "a superconducting volume fraction above 60%"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "raman-gap",
+    "question": "Почему щель в сверхпроводнике нельзя сравнивать с температурой начала падения сопротивления?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2612.27090",
+        "quotes": [
+          "requires a gap and a transition temperature of the same superconducting volume"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "asdex-species",
+    "question": "Which particle species were included in the gyrokinetic simulation of ASDEX Upgrade?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.25610",
+        "quotes": [
+          "namely the electrons, deuterium ions, and lumped impurities",
+          "three gyrokinetic species (ions, electrons, and lumped impurities)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "raytrax-gradient",
+    "question": "Во сколько раз расчёт градиента дороже прямой трассировки луча в Raytrax?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.26254",
+        "quotes": [
+          "costs about six times as much as the forward calculation"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sawtooth-kink",
+    "question": "Which instability dominates in a tokamak when the central safety factor drops below one?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.23607",
+        "quotes": [
+          "internal kink instability dominates"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pq-bitcoin-size",
+    "question": "Во сколько раз постквантовые подписи вместе с ключами больше, чем ECDSA в биткоине?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.28210",
+        "quotes": [
+          "together occupy about 15 to 160 times"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hybrid-falcon-storage",
+    "question": "How much extra signature storage does adding ECDSA to Falcon-512 cost a blockchain?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2611.34229",
+        "quotes": [
+          "Adding ECDSA increases signature storage by 10.76% for Falcon-512",
+          "increasing signature storage by 10.76%"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mldsa-fpga-latency",
+    "question": "How long does one ML-DSA signature take on the satellite FPGA core on average?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2611.30396",
+        "quotes": [
+          "a signature costs the fabric 6.57 ms"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pq-blockchain-cost",
+    "question": "Чем блокчейн заплатит за переход на постквантовые подписи: местом в блоке и объёмом хранения?",
+    "language": "ru",
+    "kind": "multi",
+    "evidence": [
+      {
+        "slug": "2612.28210",
+        "quotes": [
+          "together occupy about 15 to 160 times"
+        ]
+      },
+      {
+        "slug": "2611.34229",
+        "quotes": [
+          "Adding ECDSA increases signature storage",
+          "increasing signature storage by 10.76%"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "esm2-burial-layer",
+    "question": "At which ESM-2 layer is residue burial predicted best, and is it the last one?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.16089",
+        "quotes": [
+          "peaked at 0.954 at layer 30"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dlamp-dataset",
+    "question": "Сколько коротких и длинных пептидов в обучающем наборе DLAMP?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.19115",
+        "quotes": [
+          "15,789 short peptides and 679 long peptides"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "earthquake-final-magnitude",
+    "question": "Какая доля сейсмического момента должна выделиться, чтобы стала понятна итоговая сила землетрясения?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.15978",
+        "quotes": [
+          "one-third of the seismic moment has been released"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "omori-limits",
+    "question": "Почему закон Омори описывает спад афтершоков не целиком?",
+    "language": "ru",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2612.14612",
+        "quotes": [
+          "Omori’s law (5) is not holistic"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "magnitude-clustering",
+    "question": "Do earthquakes of similar magnitude tend to follow each other, and how was it measured?",
+    "language": "en",
+    "kind": "concept",
+    "evidence": [
+      {
+        "slug": "2612.16266",
+        "quotes": [
+          "quantify magnitude clustering using the Kullback–Leibler divergence",
+          "quantify the extent of magnitude clustering using the Kullback–Leibler",
+          "quantify the information gain from magnitude clustering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ltt9779b-orbit",
+    "question": "How long is a year on the hottest known exo-Neptune?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.31088",
+        "quotes": [
+          "0.79 d orbit around its host star",
+          "0.792064182"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hatp11b-metallicity",
+    "question": "Согласуется ли металличность атмосферы HAT-P-11b с трендом планет Солнечной системы?",
+    "language": "ru",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.27513",
+        "quotes": [
+          "agrees with the Solar System mass-metallicity trend",
+          "based on the Solar System mass metallicity trend",
+          "consistent with expectations from the Solar System mass-metallicity trend"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gj3470b-eclipse",
+    "question": "What eclipse depths of GJ 3470b were found in the reanalysis of the Spitzer channels?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.25669",
+        "quotes": [
+          "our reanalysis shows a weaker eclipse at 3.6"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kepler12b-clouds",
+    "question": "Which clouds vanish from the evening limb of Kepler-12b at the lowest metallicity?",
+    "language": "en",
+    "kind": "fact",
+    "evidence": [
+      {
+        "slug": "2612.25445",
+        "quotes": [
+          "disappear from the evening limb"
+        ]
+      }
+    ]
+  }
+]
