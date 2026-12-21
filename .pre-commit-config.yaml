@@ -44,3 +44,9 @@ repos:
         language: system
         files: ^services/search/.*\.py$
         pass_filenames: false
+      - id: mypy-eval
+        name: mypy (eval)
+        entry: uv run --directory eval mypy src tests
+        language: system
+        files: ^eval/.*\.py$
+        pass_filenames: false
