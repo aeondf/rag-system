@@ -98,6 +98,8 @@ class ChunkStore:
                     models.FieldCondition(key="is_active", match=models.MatchValue(value=True)),
                 ]
             ),
+            # Приближённый поиск при фильтре по коллекции теряет часть выдачи, см. eval/README.md.
+            search_params=models.SearchParams(exact=True),
             limit=limit,
             with_payload=True,
         )

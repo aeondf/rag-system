@@ -2,7 +2,7 @@
 
 target-version = "py313"
 line-length = 100
-src = ["services/*/src"]  # чтобы ruff считал наши пакеты своими, а не сторонними
+src = ["services/*/src", "eval/src"]  # чтобы ruff считал наши пакеты своими, а не сторонними
 
 [lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "ASYNC", "RUF"]
