@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 
 import pytest
-from fakes import FakeLLMGateway
+from fakes import FakeLLMGateway, fake_bm25
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -10,6 +10,12 @@ from search.core.config import Settings
 from search.main import create_app
 
 DIM = 4
+
+
+@pytest.fixture(autouse=True)
+def bm25(monkeypatch: pytest.MonkeyPatch) -> None:
+    # BM25 считает сервер Qdrant. Qdrant в памяти, на котором идут тесты, этого не умеет.
+    monkeypatch.setattr("search.storage.chunk_store.bm25_document", fake_bm25)
 
 
 @pytest.fixture

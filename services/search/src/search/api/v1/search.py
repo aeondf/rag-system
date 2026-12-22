@@ -1,6 +1,9 @@
+from dataclasses import replace
+
 from fastapi import APIRouter
 
 from search.api.deps import ChunkStoreDep, LLMGatewayDep, SettingsDep
+from search.core.constants import RERANK_CANDIDATES
 from search.schemas.v1.search import SearchHit, SearchRequest, SearchResponse
 
 router = APIRouter(tags=["search"])
@@ -13,9 +16,21 @@ async def search(
     gateway: LLMGatewayDep,
     store: ChunkStoreDep,
 ) -> SearchResponse:
-    [vector] = await gateway.embed(settings.embedding_model, [body.query])
+    limit = max(body.top_k, RERANK_CANDIDATES) if body.rerank else body.top_k
 
-    found = await store.search(vector, body.collection_ids, body.top_k)
+    if body.mode == "bm25":
+        found = await store.search_bm25(body.query, body.collection_ids, limit)
+    else:
+        [vector] = await gateway.embed(settings.embedding_model, [body.query])
+        if body.mode == "dense":
+            found = await store.search_dense(vector, body.collection_ids, limit)
+        else:
+            found = await store.search_hybrid(body.query, vector, body.collection_ids, limit)
+
+    if body.rerank and found:
+        texts = [chunk.payload.text for chunk in found]
+        items = await gateway.rerank(settings.rerank_model, body.query, texts, body.top_k)
+        found = [replace(found[item.index], score=item.relevance_score) for item in items]
 
     return SearchResponse(
         results=[

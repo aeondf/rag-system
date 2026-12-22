@@ -36,10 +36,18 @@ def put_version(
     assert response.status_code == 200
 
 
-def search(client: TestClient, *collection_ids: UUID, top_k: int = 10) -> list[dict[str, Any]]:
+def search(
+    client: TestClient, *collection_ids: UUID, top_k: int = 10, mode: str = "dense"
+) -> list[dict[str, Any]]:
     response = client.post(
         "/v1/search",
-        json={"query": "pets", "collection_ids": [str(c) for c in collection_ids], "top_k": top_k},
+        json={
+            "query": "pets",
+            "collection_ids": [str(c) for c in collection_ids],
+            "top_k": top_k,
+            "mode": mode,
+            "rerank": False,
+        },
     )
     assert response.status_code == 200
     results: list[dict[str, Any]] = response.json()["results"]
@@ -75,6 +83,51 @@ def test_inactive_versions_are_hidden(client: TestClient) -> None:
     put_version(client, collection_id, "dogs", is_active=False)
 
     assert [hit["text"] for hit in search(client, collection_id)] == ["cats"]
+
+
+def test_bm25_finds_chunks_by_words(client: TestClient, gateway: FakeLLMGateway) -> None:
+    collection_id = uuid4()
+    put_version(client, collection_id, "wild pets", "cats")
+    put_version(client, uuid4(), "pets of another collection")
+    gateway.calls.clear()
+
+    results = search(client, collection_id, mode="bm25")
+
+    assert [hit["text"] for hit in results] == ["wild pets"]
+    assert gateway.calls == []
+
+
+def test_hybrid_lifts_chunk_found_by_both(client: TestClient) -> None:
+    collection_id = uuid4()
+    put_version(client, collection_id, "cats", "dogs", "wild pets")
+    put_version(client, uuid4(), "pets of another collection")
+
+    results = search(client, collection_id, mode="hybrid")
+
+    # По смыслу "wild pets" третий, но только в нём есть слово из вопроса.
+    assert [hit["text"] for hit in results] == ["wild pets", "cats", "dogs"]
+
+
+def test_default_is_hybrid_with_rerank(client: TestClient, gateway: FakeLLMGateway) -> None:
+    collection_id = uuid4()
+    put_version(client, collection_id, "cats", "dogs", "wild pets")
+    gateway.relevance = {"dogs": 0.9, "cats": 0.4}
+
+    response = client.post(
+        "/v1/search", json={"query": "pets", "collection_ids": [str(collection_id)], "top_k": 2}
+    )
+
+    hits = [(hit["text"], hit["score"]) for hit in response.json()["results"]]
+    assert hits == [("dogs", 0.9), ("cats", 0.4)]
+    # Реранкер получил порядок гибрида и больше чанков, чем просили.
+    assert gateway.calls[-1] == ("routerai/voyageai/rerank-3", ["wild pets", "cats", "dogs"])
+
+
+def test_rerank_skipped_when_nothing_found(client: TestClient, gateway: FakeLLMGateway) -> None:
+    response = client.post("/v1/search", json={"query": "pets", "collection_ids": [str(uuid4())]})
+
+    assert response.json() == {"results": []}
+    assert len(gateway.calls) == 1
 
 
 def test_top_k_limits_results(client: TestClient) -> None:
