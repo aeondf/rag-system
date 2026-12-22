@@ -19,5 +19,10 @@ SEARCH_URL = "http://127.0.0.1:8002"
 INDEX_WORKERS = 32
 INDEX_ATTEMPTS = 3
 SEARCH_TOP_K = 50
-SEARCH_MODES = ("dense", "bm25", "hybrid")
+SEARCH_VARIANTS = {
+    "dense": {"mode": "dense", "rerank": False},
+    "bm25": {"mode": "bm25", "rerank": False},
+    "hybrid": {"mode": "hybrid", "rerank": False},
+    "hybrid+rerank": {"mode": "hybrid", "rerank": True},
+}
 CONTEXT_CHARS = 5000
