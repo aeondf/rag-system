@@ -10,8 +10,8 @@ class SearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=MAX_QUERY_CHARS)
     collection_ids: list[UUID] = Field(min_length=1)
     top_k: int = Field(default=10, ge=1, le=100)
-    mode: Literal["dense", "bm25", "hybrid"] = "dense"
-    rerank: bool = False
+    mode: Literal["dense", "bm25", "hybrid"] = "hybrid"
+    rerank: bool = True
 
 
 class SearchHit(BaseModel):

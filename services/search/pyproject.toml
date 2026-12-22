@@ -1,7 +1,7 @@
 [project]
 name = "search"
 version = "0.1.0"
-description = "Поиск по чанкам: запись в Qdrant и dense-поиск"
+description = "Поиск по чанкам: запись в Qdrant, гибридный поиск и реранк"
 readme = "README.md"
 authors = [
     { name = "aeon", email = "159430673+aeondf@users.noreply.github.com" }
