@@ -77,6 +77,35 @@ def test_inactive_versions_are_hidden(client: TestClient) -> None:
     assert [hit["text"] for hit in search(client, collection_id)] == ["cats"]
 
 
+def test_bm25_finds_chunks_by_words(client: TestClient, gateway: FakeLLMGateway) -> None:
+    collection_id = uuid4()
+    put_version(client, collection_id, "wild pets", "cats")
+    put_version(client, uuid4(), "pets of another collection")
+    gateway.calls.clear()
+
+    response = client.post(
+        "/v1/search",
+        json={"query": "pets", "collection_ids": [str(collection_id)], "mode": "bm25"},
+    )
+
+    assert [hit["text"] for hit in response.json()["results"]] == ["wild pets"]
+    assert gateway.calls == []
+
+
+def test_hybrid_lifts_chunk_found_by_both(client: TestClient) -> None:
+    collection_id = uuid4()
+    put_version(client, collection_id, "cats", "dogs", "wild pets")
+    put_version(client, uuid4(), "pets of another collection")
+
+    response = client.post(
+        "/v1/search",
+        json={"query": "pets", "collection_ids": [str(collection_id)], "mode": "hybrid"},
+    )
+
+    # По смыслу "wild pets" третий, но только в нём есть слово из вопроса.
+    assert [hit["text"] for hit in response.json()["results"]] == ["wild pets", "cats", "dogs"]
+
+
 def test_top_k_limits_results(client: TestClient) -> None:
     collection_id = uuid4()
     put_version(client, collection_id, "cats", "dogs", "cars")

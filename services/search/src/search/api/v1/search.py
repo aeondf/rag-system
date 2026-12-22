@@ -13,9 +13,14 @@ async def search(
     gateway: LLMGatewayDep,
     store: ChunkStoreDep,
 ) -> SearchResponse:
-    [vector] = await gateway.embed(settings.embedding_model, [body.query])
-
-    found = await store.search(vector, body.collection_ids, body.top_k)
+    if body.mode == "bm25":
+        found = await store.search_bm25(body.query, body.collection_ids, body.top_k)
+    else:
+        [vector] = await gateway.embed(settings.embedding_model, [body.query])
+        if body.mode == "dense":
+            found = await store.search_dense(vector, body.collection_ids, body.top_k)
+        else:
+            found = await store.search_hybrid(body.query, vector, body.collection_ids, body.top_k)
 
     return SearchResponse(
         results=[
