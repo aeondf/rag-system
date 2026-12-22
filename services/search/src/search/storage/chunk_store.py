@@ -1,11 +1,23 @@
+import re
 from itertools import batched
 from uuid import UUID, uuid5
 
 from qdrant_client import AsyncQdrantClient, models
 
-from search.core.constants import DENSE_VECTOR, QDRANT_UPSERT_BATCH_SIZE
+from search.core.constants import (
+    BM25_VECTOR,
+    DENSE_VECTOR,
+    QDRANT_UPSERT_BATCH_SIZE,
+    RRF_BM25_WEIGHT,
+    RRF_CANDIDATES,
+    RRF_DENSE_WEIGHT,
+    RRF_K,
+)
 from search.storage.payload import ChunkPayload
 from search.storage.records import EmbeddedChunk, FoundChunk, VersionMeta
+
+# Приближённый поиск при фильтре по коллекции теряет часть выдачи, см. eval/README.md.
+_EXACT = models.SearchParams(exact=True)
 
 
 class ChunkStore:
@@ -16,7 +28,7 @@ class ChunkStore:
 
     async def ensure_collection(self) -> None:
         if await self._client.collection_exists(self._collection):
-            await self._check_vector_size()
+            await self._check_vectors()
         else:
             await self._client.create_collection(
                 self._collection,
@@ -25,6 +37,9 @@ class ChunkStore:
                         size=self._dim, distance=models.Distance.COSINE
                     )
                 },
+                sparse_vectors_config={
+                    BM25_VECTOR: models.SparseVectorParams(modifier=models.Modifier.IDF)
+                },
             )
         await self._ensure_payload_indexes()
 
@@ -32,7 +47,10 @@ class ChunkStore:
         points = [
             models.PointStruct(
                 id=str(chunk_id(meta.version_id, index)),
-                vector={DENSE_VECTOR: chunk.vector},
+                vector={
+                    DENSE_VECTOR: chunk.vector,
+                    BM25_VECTOR: bm25_document(chunk.text, meta.language),
+                },
                 payload=ChunkPayload(
                     collection_id=meta.collection_id,
                     document_id=meta.document_id,
@@ -82,44 +100,78 @@ class ChunkStore:
             wait=True,
         )
 
-    async def search(
+    async def search_dense(
         self, vector: list[float], collection_ids: list[UUID], limit: int
     ) -> list[FoundChunk]:
+        return await self._search(vector, DENSE_VECTOR, collection_ids, limit)
+
+    async def search_bm25(
+        self, query: str, collection_ids: list[UUID], limit: int
+    ) -> list[FoundChunk]:
+        document = bm25_document(query, query_language(query))
+        return await self._search(document, BM25_VECTOR, collection_ids, limit)
+
+    async def search_hybrid(
+        self, query: str, vector: list[float], collection_ids: list[UUID], limit: int
+    ) -> list[FoundChunk]:
+        visible = _visible_in(collection_ids)
+        candidates = max(limit, RRF_CANDIDATES)
         response = await self._client.query_points(
             self._collection,
-            query=vector,
-            using=DENSE_VECTOR,
-            query_filter=models.Filter(
-                must=[
-                    models.FieldCondition(
-                        key="collection_id",
-                        match=models.MatchAny(any=[str(c) for c in collection_ids]),
-                    ),
-                    models.FieldCondition(key="is_active", match=models.MatchValue(value=True)),
-                ]
+            prefetch=[
+                models.Prefetch(
+                    query=vector,
+                    using=DENSE_VECTOR,
+                    filter=visible,
+                    params=_EXACT,
+                    limit=candidates,
+                ),
+                models.Prefetch(
+                    query=bm25_document(query, query_language(query)),
+                    using=BM25_VECTOR,
+                    filter=visible,
+                    limit=candidates,
+                ),
+            ],
+            query=models.RrfQuery(
+                rrf=models.Rrf(k=RRF_K, weights=[RRF_DENSE_WEIGHT, RRF_BM25_WEIGHT])
             ),
-            # Приближённый поиск при фильтре по коллекции теряет часть выдачи, см. eval/README.md.
-            search_params=models.SearchParams(exact=True),
             limit=limit,
             with_payload=True,
         )
-        return [
-            FoundChunk(
-                chunk_id=UUID(str(point.id)),
-                score=point.score,
-                payload=ChunkPayload.model_validate(point.payload),
-            )
-            for point in response.points
-        ]
+        return _found_chunks(response.points)
 
-    async def _check_vector_size(self) -> None:
+    async def _search(
+        self,
+        query: list[float] | models.Document,
+        using: str,
+        collection_ids: list[UUID],
+        limit: int,
+    ) -> list[FoundChunk]:
+        response = await self._client.query_points(
+            self._collection,
+            query=query,
+            using=using,
+            query_filter=_visible_in(collection_ids),
+            search_params=_EXACT,
+            limit=limit,
+            with_payload=True,
+        )
+        return _found_chunks(response.points)
+
+    async def _check_vectors(self) -> None:
         info = await self._client.get_collection(self._collection)
-        vectors = info.config.params.vectors
-        existing = vectors.get(DENSE_VECTOR) if isinstance(vectors, dict) else None
+        params = info.config.params
+        existing = params.vectors.get(DENSE_VECTOR) if isinstance(params.vectors, dict) else None
         if existing is None or existing.size != self._dim:
             raise RuntimeError(
                 f"Collection {self._collection!r} does not have a {self._dim}-dim "
                 f"{DENSE_VECTOR!r} vector: embedding model changed, the collection must be rebuilt"
+            )
+        if BM25_VECTOR not in (params.sparse_vectors or {}):
+            raise RuntimeError(
+                f"Collection {self._collection!r} does not have a {BM25_VECTOR!r} vector: "
+                "the collection must be rebuilt"
             )
 
     async def _ensure_payload_indexes(self) -> None:
@@ -136,6 +188,41 @@ class ChunkStore:
 def chunk_id(version_id: UUID, index: int) -> UUID:
     # Детерминированный id: повторная запись версии перезаписывает те же точки.
     return uuid5(version_id, str(index))
+
+
+def bm25_document(text: str, language: str) -> models.Document:
+    # Вектор считает сам Qdrant. Если не передать language, стеммер будет английский.
+    return models.Document(
+        text=text, model="qdrant/bm25", options=models.Bm25Config(language=language)
+    )
+
+
+def query_language(query: str) -> str:
+    # Русские вопросы полны английских терминов, поэтому хватает одной буквы кириллицы.
+    return "ru" if re.search(r"[\u0400-\u04FF]", query) else "en"
+
+
+def _visible_in(collection_ids: list[UUID]) -> models.Filter:
+    return models.Filter(
+        must=[
+            models.FieldCondition(
+                key="collection_id",
+                match=models.MatchAny(any=[str(c) for c in collection_ids]),
+            ),
+            models.FieldCondition(key="is_active", match=models.MatchValue(value=True)),
+        ]
+    )
+
+
+def _found_chunks(points: list[models.ScoredPoint]) -> list[FoundChunk]:
+    return [
+        FoundChunk(
+            chunk_id=UUID(str(point.id)),
+            score=point.score,
+            payload=ChunkPayload.model_validate(point.payload),
+        )
+        for point in points
+    ]
 
 
 def _match(key: str, value: str) -> models.FieldCondition:

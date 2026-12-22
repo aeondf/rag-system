@@ -3,8 +3,8 @@ from uuid import UUID, uuid4
 import pytest
 from qdrant_client import AsyncQdrantClient, models
 
-from search.core.constants import DENSE_VECTOR
-from search.storage.chunk_store import ChunkStore, chunk_id
+from search.core.constants import BM25_VECTOR, DENSE_VECTOR
+from search.storage.chunk_store import ChunkStore, chunk_id, query_language
 from search.storage.records import EmbeddedChunk, VersionMeta
 
 
@@ -14,7 +14,7 @@ def qdrant() -> AsyncQdrantClient:
 
 
 @pytest.mark.anyio
-async def test_creates_collection_with_dense_vector(qdrant: AsyncQdrantClient) -> None:
+async def test_creates_collection_with_both_vectors(qdrant: AsyncQdrantClient) -> None:
     await ChunkStore(qdrant, "chunks", dim=4).ensure_collection()
 
     info = await qdrant.get_collection("chunks")
@@ -22,6 +22,9 @@ async def test_creates_collection_with_dense_vector(qdrant: AsyncQdrantClient) -
     assert isinstance(vectors, dict)
     assert vectors[DENSE_VECTOR].size == 4
     assert vectors[DENSE_VECTOR].distance == models.Distance.COSINE
+    sparse_vectors = info.config.params.sparse_vectors
+    assert sparse_vectors is not None
+    assert sparse_vectors[BM25_VECTOR].modifier == models.Modifier.IDF
 
 
 @pytest.mark.anyio
@@ -43,6 +46,15 @@ async def test_other_dimension_fails(qdrant: AsyncQdrantClient) -> None:
 
     with pytest.raises(RuntimeError, match="must be rebuilt"):
         await ChunkStore(qdrant, "chunks", dim=8).ensure_collection()
+
+
+@pytest.mark.anyio
+async def test_collection_without_bm25_fails(qdrant: AsyncQdrantClient) -> None:
+    dense = models.VectorParams(size=4, distance=models.Distance.COSINE)
+    await qdrant.create_collection("chunks", vectors_config={DENSE_VECTOR: dense})
+
+    with pytest.raises(RuntimeError, match="'bm25' vector"):
+        await ChunkStore(qdrant, "chunks", dim=4).ensure_collection()
 
 
 def meta(version_id: UUID, document_id: UUID | None = None) -> VersionMeta:
@@ -67,14 +79,16 @@ async def version_texts(qdrant: AsyncQdrantClient, version_id: UUID) -> list[str
 
 
 @pytest.mark.anyio
-async def test_upsert_writes_payload_with_deterministic_ids(qdrant: AsyncQdrantClient) -> None:
+async def test_upsert_writes_point_with_deterministic_id(qdrant: AsyncQdrantClient) -> None:
     store = ChunkStore(qdrant, "chunks", dim=4)
     await store.ensure_collection()
     version_id = uuid4()
 
     await store.upsert_version(meta(version_id), chunks("a", "b"))
 
-    [point] = await qdrant.retrieve("chunks", [str(chunk_id(version_id, 1))])
+    [point] = await qdrant.retrieve("chunks", [str(chunk_id(version_id, 1))], with_vectors=True)
+    assert isinstance(point.vector, dict)
+    assert point.vector.keys() == {DENSE_VECTOR, BM25_VECTOR}
     assert point.payload is not None
     assert point.payload["version_id"] == str(version_id)
     assert point.payload["chunk_index"] == 1
@@ -120,3 +134,11 @@ async def test_delete_with_wrong_document_keeps_version(qdrant: AsyncQdrantClien
     await store.delete_version(uuid4(), version_id)
 
     assert await version_texts(qdrant, version_id) == ["a"]
+
+
+@pytest.mark.parametrize(
+    ("query", "language"),
+    [("What is BERT?", "en"), ("Что такое BERT?", "ru"), ("BERT", "en")],
+)
+def test_query_language(query: str, language: str) -> None:
+    assert query_language(query) == language
