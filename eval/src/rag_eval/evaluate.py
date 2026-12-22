@@ -12,9 +12,9 @@ from rag_eval.core.constants import (
     EMBEDDING_WORKERS,
     GOLDEN_PATH,
     MANIFEST_PATH,
-    SEARCH_MODES,
     SEARCH_TOP_K,
     SEARCH_URL,
+    SEARCH_VARIANTS,
 )
 from rag_eval.corpus import CorpusDocument, load_corpus
 from rag_eval.golden import GoldenQuestion, load_golden
@@ -22,14 +22,14 @@ from rag_eval.index import collection_id
 from rag_eval.metrics import Hit, Scores, find_rank, score
 
 
-def search(question: str, parser_name: str, chunker_name: str, mode: str) -> list[Hit]:
+def search(question: str, parser_name: str, chunker_name: str, variant: str) -> list[Hit]:
     response = httpx2.post(
         f"{SEARCH_URL}/v1/search",
         json={
             "query": question,
             "collection_ids": [str(collection_id(parser_name, chunker_name))],
             "top_k": SEARCH_TOP_K,
-            "mode": mode,
+            **SEARCH_VARIANTS[variant],
         },
         timeout=120,
     )
@@ -42,9 +42,9 @@ def evaluate_question(
     documents: dict[str, CorpusDocument],
     parser_name: str,
     chunker_name: str,
-    mode: str,
+    variant: str,
 ) -> Scores:
-    hits = search(question.question, parser_name, chunker_name, mode)
+    hits = search(question.question, parser_name, chunker_name, variant)
     ranks = [find_rank(item, documents[item.slug], hits) for item in question.evidence]
     return score(ranks, hits)
 
@@ -63,16 +63,16 @@ def main(parser_name: str, chunker_names: list[str]) -> None:
         "other language": [q for q in questions if not same_language(q, documents)],
     }
 
-    columns = ["chunker", "mode", "questions", *(field.name for field in fields(Scores))]
+    columns = ["chunker", "search", "questions", *(field.name for field in fields(Scores))]
     print("| " + " | ".join(columns) + " |")
     print("|---" * len(columns) + "|")
-    for chunker_name, mode in product(chunker_names, SEARCH_MODES):
+    for chunker_name, variant in product(chunker_names, SEARCH_VARIANTS):
         evaluate = partial(
             evaluate_question,
             documents=documents,
             parser_name=parser_name,
             chunker_name=chunker_name,
-            mode=mode,
+            variant=variant,
         )
         with ThreadPoolExecutor(EMBEDDING_WORKERS) as pool:
             results = pool.map(evaluate, questions)
@@ -80,7 +80,7 @@ def main(parser_name: str, chunker_names: list[str]) -> None:
         for group, members in groups.items():
             rows = [astuple(scores[q.id]) for q in members]
             means = [f"{mean(values):.2f}" for values in zip(*rows, strict=True)]
-            print("| " + " | ".join([chunker_name, mode, group, *means]) + " |")
+            print("| " + " | ".join([chunker_name, variant, group, *means]) + " |")
 
 
 if __name__ == "__main__":
