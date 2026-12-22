@@ -9,6 +9,8 @@ RRF_DENSE_WEIGHT = 3.0
 RRF_BM25_WEIGHT = 1.0
 RRF_CANDIDATES = 50  # сколько чанков берём из каждого списка
 
+RERANK_CANDIDATES = 50  # сколько найденных чанков перечитывает реранкер
+
 # Вектор 4096 float в JSON занимает около 80 КБ, REST Qdrant принимает до 32 МБ за запрос.
 QDRANT_UPSERT_BATCH_SIZE = 64
 
