@@ -106,6 +106,32 @@ def test_hybrid_lifts_chunk_found_by_both(client: TestClient) -> None:
     assert [hit["text"] for hit in response.json()["results"]] == ["wild pets", "cats", "dogs"]
 
 
+def test_rerank_reorders_more_chunks_than_requested(
+    client: TestClient, gateway: FakeLLMGateway
+) -> None:
+    collection_id = uuid4()
+    put_version(client, collection_id, "cats", "dogs", "cars")
+    gateway.relevance = {"cars": 0.9, "cats": 0.4}
+
+    response = client.post(
+        "/v1/search",
+        json={"query": "pets", "collection_ids": [str(collection_id)], "top_k": 2, "rerank": True},
+    )
+
+    hits = [(hit["text"], hit["score"]) for hit in response.json()["results"]]
+    assert hits == [("cars", 0.9), ("cats", 0.4)]
+    assert gateway.calls[-1] == ("routerai/voyageai/rerank-3", ["cats", "dogs", "cars"])
+
+
+def test_rerank_skipped_when_nothing_found(client: TestClient, gateway: FakeLLMGateway) -> None:
+    response = client.post(
+        "/v1/search", json={"query": "pets", "collection_ids": [str(uuid4())], "rerank": True}
+    )
+
+    assert response.json() == {"results": []}
+    assert len(gateway.calls) == 1
+
+
 def test_top_k_limits_results(client: TestClient) -> None:
     collection_id = uuid4()
     put_version(client, collection_id, "cats", "dogs", "cars")

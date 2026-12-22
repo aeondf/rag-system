@@ -11,11 +11,14 @@ class SearchRequest(BaseModel):
     collection_ids: list[UUID] = Field(min_length=1)
     top_k: int = Field(default=10, ge=1, le=100)
     mode: Literal["dense", "bm25", "hybrid"] = "dense"
+    rerank: bool = False
 
 
 class SearchHit(BaseModel):
     chunk_id: UUID
-    score: float = Field(description="Higher is better. Not comparable between modes")
+    score: float = Field(
+        description="Higher is better. Not comparable between modes or with rerank"
+    )
     text: str
     collection_id: UUID
     document_id: UUID
