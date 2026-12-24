@@ -8,8 +8,9 @@ from fakes import FakeProvider
 from fastapi.testclient import TestClient
 
 from llm_gateway.core.config import Settings
-from llm_gateway.core.providers.base import ProviderError, StreamEnd, StreamEvent, TextDelta
+from llm_gateway.core.providers.errors import ProviderError
 from llm_gateway.core.providers.openai_compatible import OpenAICompatibleProvider
+from llm_gateway.core.providers.results import StreamEnd, StreamEvent, TextDelta
 
 BODY = {"model": "deepseek/m", "system": "Be brief.", "prompt": "ping"}
 

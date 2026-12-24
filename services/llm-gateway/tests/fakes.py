@@ -1,10 +1,10 @@
 import asyncio
 from collections.abc import AsyncGenerator
 
-from llm_gateway.core.providers.base import (
+from llm_gateway.core.providers.errors import ProviderError
+from llm_gateway.core.providers.results import (
     EmbeddingResult,
     GenerationResult,
-    ProviderError,
     RerankHit,
     StreamEvent,
 )

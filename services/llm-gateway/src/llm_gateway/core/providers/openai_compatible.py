@@ -1,28 +1,18 @@
-from collections.abc import AsyncGenerator, Iterator
-from contextlib import contextmanager
+from collections.abc import AsyncGenerator
 
 import openai
-import pydantic
 from openai.types.chat import ChatCompletionMessageParam
 
-from llm_gateway.core.providers.base import (
+from llm_gateway.core.providers.errors import ProviderError, provider_errors
+from llm_gateway.core.providers.results import (
     EmbeddingResult,
     GenerationResult,
-    ProviderError,
     RerankHit,
     StreamEnd,
     StreamEvent,
     TextDelta,
 )
-
-
-class _RerankItem(pydantic.BaseModel):
-    index: int
-    relevance_score: float
-
-
-class _RerankResponse(pydantic.BaseModel):
-    results: list[_RerankItem]
+from llm_gateway.core.providers.schemas import RerankResponse
 
 
 class OpenAICompatibleProvider:
@@ -30,7 +20,7 @@ class OpenAICompatibleProvider:
         self._client = openai.AsyncOpenAI(api_key=api_key, base_url=base_url)
 
     async def generate(self, model: str, system: str | None, prompt: str) -> GenerationResult:
-        with _provider_errors():
+        with provider_errors():
             response = await self._client.chat.completions.create(
                 model=model, messages=_messages(system, prompt)
             )
@@ -46,7 +36,7 @@ class OpenAICompatibleProvider:
         self, model: str, system: str | None, prompt: str
     ) -> AsyncGenerator[StreamEvent]:
         usage = None
-        with _provider_errors():
+        with provider_errors():
             stream = await self._client.chat.completions.create(
                 model=model,
                 messages=_messages(system, prompt),
@@ -65,7 +55,7 @@ class OpenAICompatibleProvider:
         yield StreamEnd(input_tokens=usage.prompt_tokens, output_tokens=usage.completion_tokens)
 
     async def embed(self, model: str, texts: list[str]) -> EmbeddingResult:
-        with _provider_errors():
+        with provider_errors():
             response = await self._client.embeddings.create(model=model, input=texts)
 
         items = sorted(response.data, key=lambda item: item.index)
@@ -82,9 +72,9 @@ class OpenAICompatibleProvider:
             body["top_n"] = top_n
 
         # Метода для rerank в SDK нет: шлём запрос сами, ответ проверяем своей схемой.
-        with _provider_errors():
+        with provider_errors():
             raw = await self._client.post("/rerank", cast_to=object, body=body)
-            response = _RerankResponse.model_validate(raw)
+            response = RerankResponse.model_validate(raw)
 
         items = sorted(response.results, key=lambda item: item.relevance_score, reverse=True)
         return [RerankHit(index=item.index, relevance_score=item.relevance_score) for item in items]
@@ -96,16 +86,3 @@ def _messages(system: str | None, prompt: str) -> list[ChatCompletionMessagePara
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
     return messages
-
-
-@contextmanager
-def _provider_errors() -> Iterator[None]:
-    # Текст ошибки провайдера наружу не отдаём: OpenAI, например, повторяет в нём ключ.
-    try:
-        yield
-    except openai.APIStatusError as exc:
-        raise ProviderError(f"{type(exc).__name__} ({exc.status_code})") from exc
-    except openai.APIError as exc:
-        raise ProviderError(type(exc).__name__) from exc
-    except pydantic.ValidationError as exc:
-        raise ProviderError("Unexpected response format") from exc

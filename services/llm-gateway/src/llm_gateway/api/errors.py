@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
-from llm_gateway.core.providers.base import ProviderError
+from llm_gateway.core.providers.errors import ProviderError
 
 
 async def provider_error_handler(request: Request, exc: Exception) -> JSONResponse:

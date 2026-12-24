@@ -1,6 +1,5 @@
-import re
 from itertools import batched
-from uuid import UUID, uuid5
+from uuid import UUID
 
 from qdrant_client import AsyncQdrantClient, models
 
@@ -13,7 +12,10 @@ from search.core.constants import (
     RRF_DENSE_WEIGHT,
     RRF_K,
 )
+from search.storage.bm25 import bm25_document, query_language
+from search.storage.filters import match_value, visible_in
 from search.storage.payload import ChunkPayload
+from search.storage.points import chunk_id, found_chunks
 from search.storage.records import EmbeddedChunk, FoundChunk, VersionMeta
 
 # Приближённый поиск при фильтре по коллекции теряет часть выдачи, см. eval/README.md.
@@ -75,7 +77,7 @@ class ChunkStore:
             points_selector=models.FilterSelector(
                 filter=models.Filter(
                     must=[
-                        _match("version_id", str(meta.version_id)),
+                        match_value("version_id", str(meta.version_id)),
                         models.FieldCondition(
                             key="chunk_index", range=models.Range(gte=len(chunks))
                         ),
@@ -92,8 +94,8 @@ class ChunkStore:
             points_selector=models.FilterSelector(
                 filter=models.Filter(
                     must=[
-                        _match("document_id", str(document_id)),
-                        _match("version_id", str(version_id)),
+                        match_value("document_id", str(document_id)),
+                        match_value("version_id", str(version_id)),
                     ]
                 )
             ),
@@ -114,7 +116,7 @@ class ChunkStore:
     async def search_hybrid(
         self, query: str, vector: list[float], collection_ids: list[UUID], limit: int
     ) -> list[FoundChunk]:
-        visible = _visible_in(collection_ids)
+        visible = visible_in(collection_ids)
         candidates = max(limit, RRF_CANDIDATES)
         response = await self._client.query_points(
             self._collection,
@@ -139,7 +141,7 @@ class ChunkStore:
             limit=limit,
             with_payload=True,
         )
-        return _found_chunks(response.points)
+        return found_chunks(response.points)
 
     async def _search(
         self,
@@ -152,12 +154,12 @@ class ChunkStore:
             self._collection,
             query=query,
             using=using,
-            query_filter=_visible_in(collection_ids),
+            query_filter=visible_in(collection_ids),
             search_params=_EXACT,
             limit=limit,
             with_payload=True,
         )
-        return _found_chunks(response.points)
+        return found_chunks(response.points)
 
     async def _check_vectors(self) -> None:
         info = await self._client.get_collection(self._collection)
@@ -183,47 +185,3 @@ class ChunkStore:
         await self._client.create_payload_index(
             self._collection, "is_active", models.PayloadSchemaType.BOOL
         )
-
-
-def chunk_id(version_id: UUID, index: int) -> UUID:
-    # Детерминированный id: повторная запись версии перезаписывает те же точки.
-    return uuid5(version_id, str(index))
-
-
-def bm25_document(text: str, language: str) -> models.Document:
-    # Вектор считает сам Qdrant. Если не передать language, стеммер будет английский.
-    return models.Document(
-        text=text, model="qdrant/bm25", options=models.Bm25Config(language=language)
-    )
-
-
-def query_language(query: str) -> str:
-    # Русские вопросы полны английских терминов, поэтому хватает одной буквы кириллицы.
-    return "ru" if re.search(r"[\u0400-\u04FF]", query) else "en"
-
-
-def _visible_in(collection_ids: list[UUID]) -> models.Filter:
-    return models.Filter(
-        must=[
-            models.FieldCondition(
-                key="collection_id",
-                match=models.MatchAny(any=[str(c) for c in collection_ids]),
-            ),
-            models.FieldCondition(key="is_active", match=models.MatchValue(value=True)),
-        ]
-    )
-
-
-def _found_chunks(points: list[models.ScoredPoint]) -> list[FoundChunk]:
-    return [
-        FoundChunk(
-            chunk_id=UUID(str(point.id)),
-            score=point.score,
-            payload=ChunkPayload.model_validate(point.payload),
-        )
-        for point in points
-    ]
-
-
-def _match(key: str, value: str) -> models.FieldCondition:
-    return models.FieldCondition(key=key, match=models.MatchValue(value=value))
