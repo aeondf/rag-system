@@ -28,3 +28,7 @@ htmlcov/
 # Корпус: чужие статьи, в репозиторий не кладём
 eval/data/raw/
 eval/data/parsed/
+
+# Ответы и вердикты: внутри куски тех же статей
+eval/data/answers/
+eval/data/verdicts/
