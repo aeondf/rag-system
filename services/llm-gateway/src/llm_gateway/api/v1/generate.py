@@ -16,7 +16,7 @@ async def generate(
     system = settings.default_system_prompt if body.system is None else body.system
 
     async with asyncio.timeout(settings.generate_timeout_s):
-        result = await provider.generate(model, system, body.prompt)
+        result = await provider.generate(model, system, body.prompt, body.json_schema)
 
     return GenerateResponse(
         model=body.model,

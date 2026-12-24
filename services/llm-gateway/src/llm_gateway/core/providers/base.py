@@ -1,5 +1,5 @@
 from collections.abc import AsyncGenerator
-from typing import Protocol
+from typing import Any, Protocol
 
 from llm_gateway.core.providers.results import (
     EmbeddingResult,
@@ -10,7 +10,9 @@ from llm_gateway.core.providers.results import (
 
 
 class LLMProvider(Protocol):
-    async def generate(self, model: str, system: str | None, prompt: str) -> GenerationResult: ...
+    async def generate(
+        self, model: str, system: str | None, prompt: str, json_schema: dict[str, Any] | None
+    ) -> GenerationResult: ...
 
     def generate_stream(
         self, model: str, system: str | None, prompt: str

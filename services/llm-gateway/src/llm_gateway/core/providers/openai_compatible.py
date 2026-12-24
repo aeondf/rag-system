@@ -1,7 +1,9 @@
 from collections.abc import AsyncGenerator
+from typing import Any
 
 import openai
 from openai.types.chat import ChatCompletionMessageParam
+from openai.types.shared_params import ResponseFormatJSONSchema
 
 from llm_gateway.core.providers.errors import ProviderError, provider_errors
 from llm_gateway.core.providers.results import (
@@ -19,10 +21,14 @@ class OpenAICompatibleProvider:
     def __init__(self, api_key: str, base_url: str) -> None:
         self._client = openai.AsyncOpenAI(api_key=api_key, base_url=base_url)
 
-    async def generate(self, model: str, system: str | None, prompt: str) -> GenerationResult:
+    async def generate(
+        self, model: str, system: str | None, prompt: str, json_schema: dict[str, Any] | None
+    ) -> GenerationResult:
         with provider_errors():
             response = await self._client.chat.completions.create(
-                model=model, messages=_messages(system, prompt)
+                model=model,
+                messages=_messages(system, prompt),
+                response_format=_response_format(json_schema),
             )
 
         usage = response.usage
@@ -86,3 +92,14 @@ def _messages(system: str | None, prompt: str) -> list[ChatCompletionMessagePara
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
     return messages
+
+
+def _response_format(
+    json_schema: dict[str, Any] | None,
+) -> ResponseFormatJSONSchema | openai.Omit:
+    if json_schema is None:
+        return openai.omit
+    return {
+        "type": "json_schema",
+        "json_schema": {"name": "response", "strict": True, "schema": json_schema},
+    }

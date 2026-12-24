@@ -46,6 +46,14 @@ def test_model_name_may_contain_slashes(client: TestClient, fake_provider: FakeP
     assert fake_provider.calls == [("deepseek/deepseek-chat", "x", "ping")]
 
 
+def test_json_schema_reaches_the_provider(client: TestClient, fake_provider: FakeProvider) -> None:
+    schema = {"type": "object", "properties": {"ok": {"type": "boolean"}}}
+
+    client.post("/v1/generate", json={"model": MODEL, "prompt": "ping", "json_schema": schema})
+
+    assert fake_provider.json_schemas == [schema]
+
+
 def test_unknown_provider_returns_400(client: TestClient) -> None:
     response = client.post("/v1/generate", json={"model": "nope/some-model", "prompt": "ping"})
 
