@@ -9,3 +9,14 @@ class Usage(BaseModel):
 class GenerateResponse(BaseModel):
     text: str
     usage: Usage
+
+
+class TextDelta(BaseModel):
+    text: str
+
+
+class StreamEnd(BaseModel):
+    usage: Usage
+
+
+type StreamEvent = TextDelta | StreamEnd

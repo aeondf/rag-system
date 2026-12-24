@@ -1,7 +1,14 @@
+from collections.abc import AsyncGenerator
 from uuid import UUID
 
 from backend.clients.llm_gateway.errors import LLMGatewayError
-from backend.clients.llm_gateway.schemas import GenerateResponse, Usage
+from backend.clients.llm_gateway.schemas import (
+    GenerateResponse,
+    StreamEnd,
+    StreamEvent,
+    TextDelta,
+    Usage,
+)
 from backend.clients.search.errors import SearchError
 from backend.clients.search.schemas import FoundChunk, SearchResponse
 
@@ -23,6 +30,7 @@ class FakeSearch:
 class FakeLLMGateway:
     def __init__(self) -> None:
         self.text = "ok"
+        self.deltas: list[str] = []
         self.calls: list[tuple[str, str, str]] = []
         self.error: LLMGatewayError | None = None
 
@@ -31,3 +39,13 @@ class FakeLLMGateway:
         if self.error is not None:
             raise self.error
         return GenerateResponse(text=self.text, usage=Usage(input_tokens=100, output_tokens=5))
+
+    async def generate_stream(
+        self, model: str, system: str, prompt: str
+    ) -> AsyncGenerator[StreamEvent]:
+        self.calls.append((model, system, prompt))
+        for text in self.deltas:
+            yield TextDelta(text=text)
+        if self.error is not None:
+            raise self.error
+        yield StreamEnd(usage=Usage(input_tokens=100, output_tokens=5))

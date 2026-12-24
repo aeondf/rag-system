@@ -29,3 +29,17 @@ class RagAnswerResponse(BaseModel):
     citations: list[Citation]
     reranked: bool = Field(description="False means the sources may be less accurate")
     usage: Usage
+
+
+class DeltaEvent(BaseModel):
+    text: str
+
+
+class DoneEvent(BaseModel):
+    citations: list[Citation]
+    reranked: bool = Field(description="False means the sources may be less accurate")
+    usage: Usage
+
+
+class ErrorEvent(BaseModel):
+    detail: str
