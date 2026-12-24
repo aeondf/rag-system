@@ -1,0 +1,14 @@
+# Связи между сервисами живут здесь, а не в services/*/compose.yaml:
+# иначе сервис нельзя было бы запустить отдельно, из его папки.
+services:
+  search:
+    depends_on:
+      llm-gateway:
+        condition: service_started
+
+  backend:
+    depends_on:
+      search:
+        condition: service_started
+      llm-gateway:
+        condition: service_started
