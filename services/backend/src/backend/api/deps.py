@@ -2,7 +2,14 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
+from backend.clients.llm_gateway.client import LLMGatewayClient
 from backend.clients.search.client import SearchClient
+from backend.core.config import Settings
+
+
+def get_settings(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    return settings
 
 
 def get_search(request: Request) -> SearchClient:
@@ -10,4 +17,11 @@ def get_search(request: Request) -> SearchClient:
     return search
 
 
+def get_llm_gateway(request: Request) -> LLMGatewayClient:
+    llm_gateway: LLMGatewayClient = request.app.state.llm_gateway
+    return llm_gateway
+
+
+SettingsDep = Annotated[Settings, Depends(get_settings)]
 SearchDep = Annotated[SearchClient, Depends(get_search)]
+LLMGatewayDep = Annotated[LLMGatewayClient, Depends(get_llm_gateway)]

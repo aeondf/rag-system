@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from backend.api import health, v1
 from backend.api.errors import register_error_handlers
+from backend.clients.llm_gateway.client import LLMGatewayClient
 from backend.clients.search.client import SearchClient
 from backend.core.config import Settings
 
@@ -13,10 +14,16 @@ from backend.core.config import Settings
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
-    async with httpx2.AsyncClient(
-        base_url=settings.search_url, timeout=settings.search_timeout_s
-    ) as http:
-        app.state.search = SearchClient(http)
+    async with (
+        httpx2.AsyncClient(
+            base_url=settings.search_url, timeout=settings.search_timeout_s
+        ) as search_http,
+        httpx2.AsyncClient(
+            base_url=settings.llm_gateway_url, timeout=settings.llm_gateway_timeout_s
+        ) as llm_gateway_http,
+    ):
+        app.state.search = SearchClient(search_http)
+        app.state.llm_gateway = LLMGatewayClient(llm_gateway_http)
         yield
 
 

@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from backend.clients.llm_gateway.errors import LLMGatewayError
+from backend.clients.llm_gateway.schemas import GenerateResponse, Usage
 from backend.clients.search.errors import SearchError
 from backend.clients.search.schemas import FoundChunk
 
@@ -15,3 +17,16 @@ class FakeSearch:
         if self.error is not None:
             raise self.error
         return self.chunks
+
+
+class FakeLLMGateway:
+    def __init__(self) -> None:
+        self.text = "ok"
+        self.calls: list[tuple[str, str, str]] = []
+        self.error: LLMGatewayError | None = None
+
+    async def generate(self, model: str, system: str, prompt: str) -> GenerateResponse:
+        self.calls.append((model, system, prompt))
+        if self.error is not None:
+            raise self.error
+        return GenerateResponse(text=self.text, usage=Usage(input_tokens=100, output_tokens=5))
