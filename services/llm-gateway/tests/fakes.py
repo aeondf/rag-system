@@ -1,8 +1,12 @@
+import asyncio
+from collections.abc import AsyncGenerator
+
 from llm_gateway.core.providers.base import (
     EmbeddingResult,
     GenerationResult,
     ProviderError,
     RerankHit,
+    StreamEvent,
 )
 
 
@@ -12,12 +16,25 @@ class FakeProvider:
         self.embed_calls: list[tuple[str, list[str]]] = []
         self.rerank_calls: list[tuple[str, str, list[str], int | None]] = []
         self.fail = False
+        self.stream: list[StreamEvent | ProviderError] = []
+        self.stream_hangs = False
 
     async def generate(self, model: str, system: str | None, prompt: str) -> GenerationResult:
         self.calls.append((model, system, prompt))
         if self.fail:
             raise ProviderError("boom")
         return GenerationResult(text="pong", input_tokens=3, output_tokens=1)
+
+    async def generate_stream(
+        self, model: str, system: str | None, prompt: str
+    ) -> AsyncGenerator[StreamEvent]:
+        self.calls.append((model, system, prompt))
+        for event in self.stream:
+            if isinstance(event, ProviderError):
+                raise event
+            yield event
+        if self.stream_hangs:
+            await asyncio.sleep(60)
 
     async def embed(self, model: str, texts: list[str]) -> EmbeddingResult:
         self.embed_calls.append((model, texts))

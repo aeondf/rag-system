@@ -1,3 +1,4 @@
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -7,6 +8,20 @@ class GenerationResult:
     text: str
     input_tokens: int
     output_tokens: int
+
+
+@dataclass(frozen=True)
+class TextDelta:
+    text: str
+
+
+@dataclass(frozen=True)
+class StreamEnd:
+    input_tokens: int
+    output_tokens: int
+
+
+type StreamEvent = TextDelta | StreamEnd
 
 
 @dataclass(frozen=True)
@@ -27,6 +42,10 @@ class ProviderError(Exception):
 
 class LLMProvider(Protocol):
     async def generate(self, model: str, system: str | None, prompt: str) -> GenerationResult: ...
+
+    def generate_stream(
+        self, model: str, system: str | None, prompt: str
+    ) -> AsyncGenerator[StreamEvent]: ...
 
     async def embed(self, model: str, texts: list[str]) -> EmbeddingResult: ...
 

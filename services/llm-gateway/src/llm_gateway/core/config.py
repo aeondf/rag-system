@@ -16,6 +16,7 @@ class Settings(BaseSettings):
 
     # Время на весь запрос к провайдеру, считая повторы. Вызывающий сервис ждёт дольше.
     generate_timeout_s: float = 60.0
+    stream_silence_timeout_s: float = 30.0  # пауза до следующего кусочка, и до первого тоже
     embeddings_timeout_s: float = 25.0
     rerank_timeout_s: float = 5.0
 

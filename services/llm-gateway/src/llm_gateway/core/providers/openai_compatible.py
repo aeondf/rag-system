@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import AsyncGenerator, Iterator
 from contextlib import contextmanager
 
 import openai
@@ -10,6 +10,9 @@ from llm_gateway.core.providers.base import (
     GenerationResult,
     ProviderError,
     RerankHit,
+    StreamEnd,
+    StreamEvent,
+    TextDelta,
 )
 
 
@@ -27,13 +30,10 @@ class OpenAICompatibleProvider:
         self._client = openai.AsyncOpenAI(api_key=api_key, base_url=base_url)
 
     async def generate(self, model: str, system: str | None, prompt: str) -> GenerationResult:
-        messages: list[ChatCompletionMessageParam] = []
-        if system:
-            messages.append({"role": "system", "content": system})
-        messages.append({"role": "user", "content": prompt})
-
         with _provider_errors():
-            response = await self._client.chat.completions.create(model=model, messages=messages)
+            response = await self._client.chat.completions.create(
+                model=model, messages=_messages(system, prompt)
+            )
 
         usage = response.usage
         return GenerationResult(
@@ -41,6 +41,28 @@ class OpenAICompatibleProvider:
             input_tokens=usage.prompt_tokens if usage else 0,
             output_tokens=usage.completion_tokens if usage else 0,
         )
+
+    async def generate_stream(
+        self, model: str, system: str | None, prompt: str
+    ) -> AsyncGenerator[StreamEvent]:
+        usage = None
+        with _provider_errors():
+            stream = await self._client.chat.completions.create(
+                model=model,
+                messages=_messages(system, prompt),
+                stream=True,
+                stream_options={"include_usage": True},
+            )
+            async with stream:
+                async for chunk in stream:
+                    usage = chunk.usage or usage
+                    if chunk.choices and chunk.choices[0].delta.content:
+                        yield TextDelta(chunk.choices[0].delta.content)
+
+        # Число токенов приходит последним. Если не пришло, ответ оборвался.
+        if usage is None:
+            raise ProviderError("Stream ended early")
+        yield StreamEnd(input_tokens=usage.prompt_tokens, output_tokens=usage.completion_tokens)
 
     async def embed(self, model: str, texts: list[str]) -> EmbeddingResult:
         with _provider_errors():
@@ -66,6 +88,14 @@ class OpenAICompatibleProvider:
 
         items = sorted(response.results, key=lambda item: item.relevance_score, reverse=True)
         return [RerankHit(index=item.index, relevance_score=item.relevance_score) for item in items]
+
+
+def _messages(system: str | None, prompt: str) -> list[ChatCompletionMessageParam]:
+    messages: list[ChatCompletionMessageParam] = []
+    if system:
+        messages.append({"role": "system", "content": system})
+    messages.append({"role": "user", "content": prompt})
+    return messages
 
 
 @contextmanager
