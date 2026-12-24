@@ -7,10 +7,13 @@ the right answer, the quotes show where exactly.
 
 Choose one verdict:
 - correct: the answer gives everything the question asks for and agrees with the reference.
-- partial: what it says is right, but a part of what the question asks for is missing.
+- partial: what it says is right, but a part of what the question asks for is missing. Saying \
+that the sources lack this part does not make the answer wrong.
 - wrong: it contradicts the reference or answers a different question.
 - refused: it says that the answer was not found and does not give one.
 
+- Grade only what the question asks for. The reference and the quotes may contain more: do not \
+lower the verdict for details that the question does not ask about.
 - Compare numbers, units, names and conditions exactly: "fell by 30%" is not "fell to 30%".
 - Extra details that are not in the reference are fine unless they contradict it.
 - The language, the wording and the length of the answer do not matter.
