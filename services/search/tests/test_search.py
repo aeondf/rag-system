@@ -117,16 +117,31 @@ def test_default_is_hybrid_with_rerank(client: TestClient, gateway: FakeLLMGatew
         "/v1/search", json={"query": "pets", "collection_ids": [str(collection_id)], "top_k": 2}
     )
 
+    assert response.json()["reranked"] is True
     hits = [(hit["text"], hit["score"]) for hit in response.json()["results"]]
     assert hits == [("dogs", 0.9), ("cats", 0.4)]
     # Реранкер получил порядок гибрида и больше чанков, чем просили.
     assert gateway.calls[-1] == ("routerai/voyageai/rerank-3", ["wild pets", "cats", "dogs"])
 
 
+def test_rerank_failure_keeps_search_order(client: TestClient, gateway: FakeLLMGateway) -> None:
+    collection_id = uuid4()
+    put_version(client, collection_id, "cats", "dogs", "wild pets")
+    gateway.rerank_error = LLMGatewayError("llm-gateway returned 504: too slow")
+
+    response = client.post(
+        "/v1/search", json={"query": "pets", "collection_ids": [str(collection_id)], "top_k": 2}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["reranked"] is False
+    assert [hit["text"] for hit in response.json()["results"]] == ["wild pets", "cats"]
+
+
 def test_rerank_skipped_when_nothing_found(client: TestClient, gateway: FakeLLMGateway) -> None:
     response = client.post("/v1/search", json={"query": "pets", "collection_ids": [str(uuid4())]})
 
-    assert response.json() == {"results": []}
+    assert response.json() == {"reranked": False, "results": []}
     assert len(gateway.calls) == 1
 
 

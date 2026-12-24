@@ -4,7 +4,9 @@ import pytest
 from qdrant_client import AsyncQdrantClient, models
 
 from search.core.constants import BM25_VECTOR, DENSE_VECTOR
-from search.storage.chunk_store import ChunkStore, chunk_id, query_language
+from search.storage.bm25 import query_language
+from search.storage.chunk_store import ChunkStore
+from search.storage.points import chunk_id
 from search.storage.records import EmbeddedChunk, VersionMeta
 
 

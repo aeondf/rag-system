@@ -1,32 +1,22 @@
-from dataclasses import dataclass
-from typing import Protocol
+from collections.abc import AsyncGenerator
+from typing import Any, Protocol
 
-
-@dataclass(frozen=True)
-class GenerationResult:
-    text: str
-    input_tokens: int
-    output_tokens: int
-
-
-@dataclass(frozen=True)
-class EmbeddingResult:
-    vectors: list[list[float]]
-    input_tokens: int
-
-
-@dataclass(frozen=True)
-class RerankHit:
-    index: int
-    relevance_score: float
-
-
-class ProviderError(Exception):
-    pass
+from llm_gateway.core.providers.results import (
+    EmbeddingResult,
+    GenerationResult,
+    RerankHit,
+    StreamEvent,
+)
 
 
 class LLMProvider(Protocol):
-    async def generate(self, model: str, system: str | None, prompt: str) -> GenerationResult: ...
+    async def generate(
+        self, model: str, system: str | None, prompt: str, json_schema: dict[str, Any] | None
+    ) -> GenerationResult: ...
+
+    def generate_stream(
+        self, model: str, system: str | None, prompt: str
+    ) -> AsyncGenerator[StreamEvent]: ...
 
     async def embed(self, model: str, texts: list[str]) -> EmbeddingResult: ...
 

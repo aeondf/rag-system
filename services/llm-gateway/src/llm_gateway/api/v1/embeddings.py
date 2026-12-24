@@ -1,6 +1,8 @@
+import asyncio
+
 from fastapi import APIRouter, Request
 
-from llm_gateway.api.deps import resolve_provider
+from llm_gateway.api.deps import SettingsDep, resolve_provider
 from llm_gateway.schemas.v1.embeddings import (
     EmbeddingsRequest,
     EmbeddingsResponse,
@@ -11,10 +13,13 @@ router = APIRouter(tags=["embeddings"])
 
 
 @router.post("/embeddings")
-async def embeddings(body: EmbeddingsRequest, request: Request) -> EmbeddingsResponse:
+async def embeddings(
+    body: EmbeddingsRequest, request: Request, settings: SettingsDep
+) -> EmbeddingsResponse:
     provider, model = resolve_provider(request, body.model)
 
-    result = await provider.embed(model, body.texts)
+    async with asyncio.timeout(settings.embeddings_timeout_s):
+        result = await provider.embed(model, body.texts)
 
     return EmbeddingsResponse(
         model=body.model,

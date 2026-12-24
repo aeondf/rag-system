@@ -4,6 +4,12 @@ DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 MANIFEST_PATH = DATA_DIR / "corpus.json"
 PARSED_DIR = DATA_DIR / "parsed"
 GOLDEN_PATH = DATA_DIR / "golden.json"
+ANSWERS_DIR = DATA_DIR / "answers"
+VERDICTS_DIR = DATA_DIR / "verdicts"
+
+# Выбраны по метрикам поиска, на них проверяем ответы.
+MAIN_PARSER = "mineru"
+MAIN_CHUNKER = "paragraphs"
 
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 200
@@ -18,6 +24,7 @@ EMBEDDING_WORKERS = 32
 SEARCH_URL = "http://127.0.0.1:8002"
 INDEX_WORKERS = 32
 INDEX_ATTEMPTS = 3
+SEARCH_WORKERS = 16  # при 32 запросах сразу реранкер просит подождать 10 секунд
 SEARCH_TOP_K = 50
 SEARCH_VARIANTS = {
     "dense": {"mode": "dense", "rerank": False},
@@ -26,3 +33,9 @@ SEARCH_VARIANTS = {
     "hybrid+rerank": {"mode": "hybrid", "rerank": True},
 }
 CONTEXT_CHARS = 5000
+
+BACKEND_URL = "http://127.0.0.1:8000"
+ANSWER_WORKERS = 8
+
+JUDGE_MODEL = "openai/gpt-6.1-terra"
+JUDGE_WORKERS = 8

@@ -9,12 +9,12 @@ from uuid import UUID
 import httpx2
 
 from rag_eval.core.constants import (
-    EMBEDDING_WORKERS,
     GOLDEN_PATH,
     MANIFEST_PATH,
     SEARCH_TOP_K,
     SEARCH_URL,
     SEARCH_VARIANTS,
+    SEARCH_WORKERS,
 )
 from rag_eval.corpus import CorpusDocument, load_corpus
 from rag_eval.golden import GoldenQuestion, load_golden
@@ -34,7 +34,10 @@ def search(question: str, parser_name: str, chunker_name: str, variant: str) -> 
         timeout=120,
     )
     response.raise_for_status()
-    return [Hit(UUID(hit["document_id"]), hit["text"]) for hit in response.json()["results"]]
+    body = response.json()
+    if SEARCH_VARIANTS[variant]["rerank"] and body["results"] and not body["reranked"]:
+        raise RuntimeError("search answered without the reranker, the metrics would be wrong")
+    return [Hit(UUID(hit["document_id"]), hit["text"]) for hit in body["results"]]
 
 
 def evaluate_question(
@@ -74,7 +77,7 @@ def main(parser_name: str, chunker_names: list[str]) -> None:
             chunker_name=chunker_name,
             variant=variant,
         )
-        with ThreadPoolExecutor(EMBEDDING_WORKERS) as pool:
+        with ThreadPoolExecutor(SEARCH_WORKERS) as pool:
             results = pool.map(evaluate, questions)
             scores = {q.id: result for q, result in zip(questions, results, strict=True)}
         for group, members in groups.items():

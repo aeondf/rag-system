@@ -29,6 +29,16 @@ repos:
           - --no-hashes
           - --no-emit-project
           - --output-file=requirements.txt
+      - id: uv-export
+        name: uv export (backend)
+        files: ^services/backend/(pyproject\.toml|uv\.lock)$
+        args:
+          - --directory=services/backend
+          - --locked
+          - --no-dev
+          - --no-hashes
+          - --no-emit-project
+          - --output-file=requirements.txt
 
   - repo: local
     hooks:
@@ -43,6 +53,12 @@ repos:
         entry: uv run --directory services/search mypy src tests
         language: system
         files: ^services/search/.*\.py$
+        pass_filenames: false
+      - id: mypy-backend
+        name: mypy (backend)
+        entry: uv run --directory services/backend mypy src tests
+        language: system
+        files: ^services/backend/.*\.py$
         pass_filenames: false
       - id: mypy-eval
         name: mypy (eval)
