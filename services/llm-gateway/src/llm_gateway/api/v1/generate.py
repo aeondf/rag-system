@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, Request
 
 from llm_gateway.api.deps import resolve_provider
@@ -13,7 +15,8 @@ async def generate(body: GenerateRequest, request: Request) -> GenerateResponse:
     settings: Settings = request.app.state.settings
     system = settings.default_system_prompt if body.system is None else body.system
 
-    result = await provider.generate(model, system, body.prompt)
+    async with asyncio.timeout(settings.generate_timeout_s):
+        result = await provider.generate(model, system, body.prompt)
 
     return GenerateResponse(
         model=body.model,

@@ -31,12 +31,14 @@ async def test_posts_query_and_parses_chunks() -> None:
 
     def handler(request: httpx2.Request) -> httpx2.Response:
         requests.append(request)
-        return httpx2.Response(200, json={"results": [chunk]})
+        return httpx2.Response(200, json={"reranked": True, "results": [chunk]})
 
     collection_id = uuid4()
-    [found] = await make_client(handler).search("mask rate", [collection_id], top_k=5)
+    response = await make_client(handler).search("mask rate", [collection_id], top_k=5)
 
+    [found] = response.results
     assert (found.title, found.page, found.text) == ("BERT", None, "15%")
+    assert response.reranked is True
     assert requests[0].url.path == "/v1/search"
     body = {"query": "mask rate", "collection_ids": [str(collection_id)], "top_k": 5}
     assert json.loads(requests[0].content) == body

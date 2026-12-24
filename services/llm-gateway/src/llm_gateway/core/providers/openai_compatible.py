@@ -23,8 +23,8 @@ class _RerankResponse(pydantic.BaseModel):
 
 
 class OpenAICompatibleProvider:
-    def __init__(self, api_key: str, base_url: str, timeout_s: float) -> None:
-        self._client = openai.AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=timeout_s)
+    def __init__(self, api_key: str, base_url: str) -> None:
+        self._client = openai.AsyncOpenAI(api_key=api_key, base_url=base_url)
 
     async def generate(self, model: str, system: str | None, prompt: str) -> GenerationResult:
         messages: list[ChatCompletionMessageParam] = []

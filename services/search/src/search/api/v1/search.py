@@ -1,10 +1,14 @@
+import logging
 from dataclasses import replace
 
 from fastapi import APIRouter
 
 from search.api.deps import ChunkStoreDep, LLMGatewayDep, SettingsDep
+from search.clients.llm_gateway.errors import LLMGatewayError
 from search.core.constants import RERANK_CANDIDATES
 from search.schemas.v1.search import SearchHit, SearchRequest, SearchResponse
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["search"])
 
@@ -27,12 +31,20 @@ async def search(
         else:
             found = await store.search_hybrid(body.query, vector, body.collection_ids, limit)
 
+    reranked = False
     if body.rerank and found:
         texts = [chunk.payload.text for chunk in found]
-        items = await gateway.rerank(settings.rerank_model, body.query, texts, body.top_k)
-        found = [replace(found[item.index], score=item.relevance_score) for item in items]
+        try:
+            items = await gateway.rerank(settings.rerank_model, body.query, texts, body.top_k)
+        except LLMGatewayError as exc:
+            logger.warning("Rerank failed, results keep the search order: %s", exc)
+            found = found[: body.top_k]
+        else:
+            found = [replace(found[item.index], score=item.relevance_score) for item in items]
+            reranked = True
 
     return SearchResponse(
+        reranked=reranked,
         results=[
             SearchHit(
                 chunk_id=chunk.chunk_id,
@@ -46,5 +58,5 @@ async def search(
                 chunk_index=chunk.payload.chunk_index,
             )
             for chunk in found
-        ]
+        ],
     )

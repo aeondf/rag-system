@@ -13,4 +13,5 @@ class FoundChunk(BaseModel):
 
 
 class SearchResponse(BaseModel):
+    reranked: bool
     results: list[FoundChunk]

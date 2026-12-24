@@ -29,4 +29,8 @@ class SearchHit(BaseModel):
 
 
 class SearchResponse(BaseModel):
+    reranked: bool = Field(
+        description="False if rerank was off, found nothing to sort or failed: "
+        "then the results keep the search order"
+    )
     results: list[SearchHit]

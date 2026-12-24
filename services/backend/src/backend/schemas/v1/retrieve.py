@@ -21,4 +21,5 @@ class RetrievedChunk(BaseModel):
 
 
 class RetrieveResponse(BaseModel):
+    reranked: bool = Field(description="False means the order is less accurate")
     results: list[RetrievedChunk]

@@ -8,9 +8,10 @@ router = APIRouter(tags=["retrieve"])
 
 @router.post("/retrieve")
 async def retrieve(body: RetrieveRequest, search: SearchDep) -> RetrieveResponse:
-    chunks = await search.search(body.query, body.collection_ids, body.top_k)
+    found = await search.search(body.query, body.collection_ids, body.top_k)
 
     return RetrieveResponse(
+        reranked=found.reranked,
         results=[
             RetrievedChunk(
                 chunk_id=chunk.chunk_id,
@@ -20,6 +21,6 @@ async def retrieve(body: RetrieveRequest, search: SearchDep) -> RetrieveResponse
                 score=chunk.score,
                 text=chunk.text,
             )
-            for chunk in chunks
-        ]
+            for chunk in found.results
+        ],
     )

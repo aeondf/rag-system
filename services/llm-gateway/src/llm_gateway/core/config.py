@@ -14,7 +14,10 @@ class Settings(BaseSettings):
     routerai_api_key: SecretStr
     routerai_base_url: str = "https://routerai.ru/api/v1"
 
-    provider_timeout_s: float = 60.0
+    # Время на весь запрос к провайдеру, считая повторы. Вызывающий сервис ждёт дольше.
+    generate_timeout_s: float = 60.0
+    embeddings_timeout_s: float = 25.0
+    rerank_timeout_s: float = 5.0
 
     default_system_prompt: str = (
         "You are a helpful assistant. Answer accurately and concisely, "

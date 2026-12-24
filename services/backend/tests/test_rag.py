@@ -25,6 +25,7 @@ def test_answer_with_citations(
     client: TestClient, search: FakeSearch, llm_gateway: FakeLLMGateway
 ) -> None:
     search.chunks = [chunk("BERT", 4), chunk("T5", 7), chunk("GPT", 2)]
+    search.reranked = False
     llm_gateway.text = "15% [3], T5 masks spans [1]."
 
     response = client.post("/v1/rag/answer", json=request_body())
@@ -36,6 +37,7 @@ def test_answer_with_citations(
         (3, "GPT", 2),
         (1, "BERT", 4),
     ]
+    assert body["reranked"] is False
     assert body["usage"] == {"input_tokens": 100, "output_tokens": 5}
     prompt = build_prompt("How many tokens are masked?", search.chunks)
     assert llm_gateway.calls == [("deepseek/deepseek-flash", SYSTEM_PROMPT, prompt)]

@@ -18,6 +18,7 @@ EMBEDDING_WORKERS = 32
 SEARCH_URL = "http://127.0.0.1:8002"
 INDEX_WORKERS = 32
 INDEX_ATTEMPTS = 3
+SEARCH_WORKERS = 16  # при 32 запросах сразу реранкер просит подождать 10 секунд
 SEARCH_TOP_K = 50
 SEARCH_VARIANTS = {
     "dense": {"mode": "dense", "rerank": False},

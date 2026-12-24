@@ -27,4 +27,5 @@ class Usage(BaseModel):
 class RagAnswerResponse(BaseModel):
     answer: str
     citations: list[Citation]
+    reranked: bool = Field(description="False means the sources may be less accurate")
     usage: Usage

@@ -13,7 +13,8 @@ router = APIRouter(tags=["rag"])
 async def rag_answer(
     body: RagAnswerRequest, settings: SettingsDep, search: SearchDep, llm: LLMGatewayDep
 ) -> RagAnswerResponse:
-    chunks = await search.search(body.question, body.collection_ids, RAG_TOP_K)
+    found = await search.search(body.question, body.collection_ids, RAG_TOP_K)
+    chunks = found.results
     prompt = build_prompt(body.question, chunks)
     result = await llm.generate(settings.answer_model, SYSTEM_PROMPT, prompt)
 
@@ -34,6 +35,7 @@ async def rag_answer(
     return RagAnswerResponse(
         answer=result.text,
         citations=citations,
+        reranked=found.reranked,
         usage=Usage(
             input_tokens=result.usage.input_tokens, output_tokens=result.usage.output_tokens
         ),

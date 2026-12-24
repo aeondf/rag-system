@@ -12,6 +12,7 @@ class FakeLLMGateway:
         self.dim = dim
         self.calls: list[tuple[str, list[str]]] = []
         self.error: LLMGatewayError | None = None
+        self.rerank_error: LLMGatewayError | None = None
         self.vectors: dict[str, list[float]] = {}  # текст -> вектор, остальным [1, 1, ...]
         self.relevance: dict[str, float] = {}  # текст -> скор реранкера, остальным 0
 
@@ -25,6 +26,8 @@ class FakeLLMGateway:
         self, model: str, query: str, documents: list[str], top_n: int
     ) -> list[RerankItem]:
         self.calls.append((model, documents))
+        if self.rerank_error is not None:
+            raise self.rerank_error
         scores = [self.relevance.get(text, 0.0) for text in documents]
         items = [RerankItem(index=i, relevance_score=score) for i, score in enumerate(scores)]
         return sorted(items, key=lambda item: item.relevance_score, reverse=True)[:top_n]

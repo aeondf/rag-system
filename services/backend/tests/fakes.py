@@ -3,20 +3,21 @@ from uuid import UUID
 from backend.clients.llm_gateway.errors import LLMGatewayError
 from backend.clients.llm_gateway.schemas import GenerateResponse, Usage
 from backend.clients.search.errors import SearchError
-from backend.clients.search.schemas import FoundChunk
+from backend.clients.search.schemas import FoundChunk, SearchResponse
 
 
 class FakeSearch:
     def __init__(self) -> None:
         self.chunks: list[FoundChunk] = []
+        self.reranked = True
         self.calls: list[tuple[str, list[UUID], int]] = []
         self.error: SearchError | None = None
 
-    async def search(self, query: str, collection_ids: list[UUID], top_k: int) -> list[FoundChunk]:
+    async def search(self, query: str, collection_ids: list[UUID], top_k: int) -> SearchResponse:
         self.calls.append((query, collection_ids, top_k))
         if self.error is not None:
             raise self.error
-        return self.chunks
+        return SearchResponse(reranked=self.reranked, results=self.chunks)
 
 
 class FakeLLMGateway:

@@ -19,7 +19,7 @@ def test_returns_chunks_from_search(client: TestClient, search: FakeSearch) -> N
     )
 
     assert response.status_code == 200
-    assert response.json() == {"results": [chunk.model_dump(mode="json")]}
+    assert response.json() == {"reranked": True, "results": [chunk.model_dump(mode="json")]}
     assert search.calls == [("mask rate", [collection_id], 10)]
 
 
