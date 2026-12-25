@@ -6,8 +6,8 @@ services:
     environment:
       DATABASE_URL: postgresql://knowledge:knowledge@knowledge-postgres:5432/knowledge
     depends_on:
-      knowledge-postgres:
-        condition: service_healthy
+      knowledge-migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s
@@ -15,6 +15,18 @@ services:
       retries: 3
       start_period: 5s
     restart: unless-stopped
+
+  knowledge-migrate:
+    image: ghcr.io/pressly/goose:v3.30.2
+    command: up
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: postgresql://knowledge:knowledge@knowledge-postgres:5432/knowledge
+    volumes:
+      - ./migrations:/migrations:ro
+    depends_on:
+      knowledge-postgres:
+        condition: service_healthy
 
   knowledge-postgres:
     image: postgres:18.7-alpine
