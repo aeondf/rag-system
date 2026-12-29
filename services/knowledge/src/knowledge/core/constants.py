@@ -1,3 +1,6 @@
 MAX_NAME_CHARS = 200
 MAX_TITLE_CHARS = 500
 MAX_SOURCE_URI_CHARS = 2000
+
+MAX_FILE_BYTES = 50 * 1024 * 1024
+ALLOWED_MIME_TYPES = {"application/pdf", "text/markdown", "text/plain"}

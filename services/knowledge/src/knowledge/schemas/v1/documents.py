@@ -26,5 +26,5 @@ class DocumentResponse(BaseModel):
     collection_id: UUID
     title: str
     source_uri: str | None
-    active_version_id: UUID | None = Field(description="Null until the first file is uploaded")
+    active_version_id: UUID | None = Field(description="Null until a version is ready for search")
     created_at: datetime

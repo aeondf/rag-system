@@ -18,3 +18,14 @@ class Document:
     source_uri: str | None
     active_version_id: UUID | None
     created_at: datetime
+
+
+@dataclass(frozen=True)
+class DocumentVersion:
+    id: UUID
+    document_id: UUID
+    sha256: str
+    storage_key: str
+    mime_type: str
+    size_bytes: int
+    created_at: datetime
