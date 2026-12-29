@@ -10,6 +10,7 @@ dependencies = [
     "fastapi>=0.168.3",
     "httpx2>=2.18.1",
     "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.37",
     "uvicorn>=0.58.0",
 ]
 

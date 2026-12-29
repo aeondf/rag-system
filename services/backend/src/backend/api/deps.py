@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
+from backend.clients.knowledge.client import KnowledgeClient
 from backend.clients.llm_gateway.client import LLMGatewayClient
 from backend.clients.search.client import SearchClient
 from backend.core.config import Settings
@@ -22,6 +23,12 @@ def get_llm_gateway(request: Request) -> LLMGatewayClient:
     return llm_gateway
 
 
+def get_knowledge(request: Request) -> KnowledgeClient:
+    knowledge: KnowledgeClient = request.app.state.knowledge
+    return knowledge
+
+
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 SearchDep = Annotated[SearchClient, Depends(get_search)]
 LLMGatewayDep = Annotated[LLMGatewayClient, Depends(get_llm_gateway)]
+KnowledgeDep = Annotated[KnowledgeClient, Depends(get_knowledge)]

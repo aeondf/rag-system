@@ -39,6 +39,8 @@ pydantic-settings==2.16.4
     # via backend
 python-dotenv==1.2.4
     # via pydantic-settings
+python-multipart==0.0.37
+    # via backend
 starlette==1.11.2
     # via fastapi
 truststore==0.10.5 ; sys_platform != 'emscripten'

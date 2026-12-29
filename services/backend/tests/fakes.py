@@ -1,6 +1,8 @@
 from collections.abc import AsyncGenerator
 from uuid import UUID
 
+import httpx2
+
 from backend.clients.llm_gateway.errors import LLMGatewayError
 from backend.clients.llm_gateway.schemas import (
     GenerateResponse,
@@ -49,3 +51,16 @@ class FakeLLMGateway:
         if self.error is not None:
             raise self.error
         yield StreamEnd(usage=Usage(input_tokens=100, output_tokens=5))
+
+
+class FakeKnowledgeServer:
+    def __init__(self) -> None:
+        self.response = httpx2.Response(200, json=[])
+        self.requests: list[httpx2.Request] = []
+        self.error: httpx2.HTTPError | None = None
+
+    def __call__(self, request: httpx2.Request) -> httpx2.Response:
+        self.requests.append(request)
+        if self.error is not None:
+            raise self.error
+        return self.response
