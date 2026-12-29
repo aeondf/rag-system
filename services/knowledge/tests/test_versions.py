@@ -41,23 +41,38 @@ def test_upload_stores_file_and_version(
     assert asyncio.run(stored_file(settings, f"{document_id}/{sha256}")) == (PDF, "application/pdf")
 
 
-def test_same_file_twice_returns_409(client: TestClient, document_id: str) -> None:
+def test_same_file_twice_returns_same_version(client: TestClient, document_id: str) -> None:
     url = f"/v1/documents/{document_id}/versions"
     files = {"file": ("hyde.pdf", PDF, "application/pdf")}
-    client.post(url, files=files)
+    first = client.post(url, files=files)
 
-    assert client.post(url, files=files).status_code == 409
+    second = client.post(url, files=files)
+
+    assert second.status_code == 200
+    assert second.json() == first.json()
+    assert client.get(url).json() == [first.json()]
 
 
-def test_upload_to_missing_or_deleted_document_returns_404(
-    client: TestClient, document_id: str
-) -> None:
+def test_changed_file_becomes_new_version(client: TestClient, document_id: str) -> None:
+    url = f"/v1/documents/{document_id}/versions"
+
+    versions = [
+        client.post(url, files={"file": ("hyde.pdf", content, "application/pdf")}).json()
+        for content in [PDF, PDF + b" v2"]
+    ]
+
+    assert versions[0]["id"] != versions[1]["id"]
+    assert client.get(url).json() == versions
+
+
+def test_missing_or_deleted_document_returns_404(client: TestClient, document_id: str) -> None:
     client.delete(f"/v1/documents/{document_id}")
 
     for missing_id in [document_id, uuid4()]:
         files = {"file": ("hyde.pdf", PDF, "application/pdf")}
-        response = client.post(f"/v1/documents/{missing_id}/versions", files=files)
-        assert response.status_code == 404
+        url = f"/v1/documents/{missing_id}/versions"
+        assert client.post(url, files=files).status_code == 404
+        assert client.get(url).status_code == 404
 
 
 @pytest.mark.parametrize(
