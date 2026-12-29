@@ -1,0 +1,76 @@
+services:
+  knowledge:
+    build: .
+    ports:
+      - "127.0.0.1:8003:8000"
+    environment:
+      DATABASE_URL: postgresql://knowledge:knowledge@knowledge-postgres:5432/knowledge
+      S3_ENDPOINT_URL: http://knowledge-rustfs:9000
+      S3_ACCESS_KEY: knowledge
+      S3_SECRET_KEY: knowledge-secret
+    depends_on:
+      knowledge-migrate:
+        condition: service_completed_successfully
+      knowledge-rustfs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+  knowledge-migrate:
+    image: ghcr.io/pressly/goose:v3.30.2
+    command: up
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: postgresql://knowledge:knowledge@knowledge-postgres:5432/knowledge
+    volumes:
+      - ./migrations:/migrations:ro
+    depends_on:
+      knowledge-postgres:
+        condition: service_healthy
+
+  knowledge-postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: knowledge
+      POSTGRES_PASSWORD: knowledge
+      POSTGRES_DB: knowledge
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - knowledge-postgres-data:/var/lib/postgresql
+    healthcheck:
+      # без -h проверка пройдёт и на временном сервере, который создаёт базу при первом старте
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "knowledge"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  knowledge-rustfs:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: knowledge
+      RUSTFS_SECRET_KEY: knowledge-secret
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - knowledge-rustfs-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  knowledge-postgres-data:
+  knowledge-rustfs-data:

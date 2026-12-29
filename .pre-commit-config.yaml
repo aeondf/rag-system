@@ -39,6 +39,16 @@ repos:
           - --no-hashes
           - --no-emit-project
           - --output-file=requirements.txt
+      - id: uv-export
+        name: uv export (knowledge)
+        files: ^services/knowledge/(pyproject\.toml|uv\.lock)$
+        args:
+          - --directory=services/knowledge
+          - --locked
+          - --no-dev
+          - --no-hashes
+          - --no-emit-project
+          - --output-file=requirements.txt
 
   - repo: local
     hooks:
@@ -59,6 +69,12 @@ repos:
         entry: uv run --directory services/backend mypy src tests
         language: system
         files: ^services/backend/.*\.py$
+        pass_filenames: false
+      - id: mypy-knowledge
+        name: mypy (knowledge)
+        entry: uv run --directory services/knowledge mypy src tests
+        language: system
+        files: ^services/knowledge/.*\.py$
         pass_filenames: false
       - id: mypy-eval
         name: mypy (eval)

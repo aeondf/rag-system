@@ -10,5 +10,7 @@ services:
     depends_on:
       search:
         condition: service_started
+      knowledge:
+        condition: service_started
       llm-gateway:
         condition: service_started
